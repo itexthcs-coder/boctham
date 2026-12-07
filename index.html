@@ -226,23 +226,22 @@
 
     <script>
         /* =========================================================================
-           1. CẤU HÌNH FIREBASE THEO YÊU CẦU CỦA USER
+           1. CẤU HÌNH FIREBASE
            ========================================================================= */
         const firebaseConfig = {
             apiKey: "AIzaSyAQ7VtZV_IE1UNXzzWo7pXF7OIgFJNS010",
             authDomain: "vong-quay-31.firebaseapp.com",
-            databaseURL: "https://vong-quay-31-default-rtdb.firebaseio.com", // Đã sửa lại đường dẫn
+            databaseURL: "https://vong-quay-31-default-rtdb.firebaseio.com",
             projectId: "vong-quay-31",
             storageBucket: "vong-quay-31.firebasestorage.app",
             messagingSenderId: "132873531732",
             appId: "1:132873531732:web:bf200c16d3323c9d4158c1",
             measurementId: "G-Z9ZDFY98RX"
-        };measurementId: "G-Z9ZDFY98RX"
         };
         
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
-        const dbRef = db.ref('app_vong_quay_31_v2'); // Sử dụng nhánh mới để tránh xung đột dữ liệu cũ
+        const dbRef = db.ref('app_vong_quay_31_v2');
 
         /* =========================================================================
            2. HỆ THỐNG DỮ LIỆU LOGIC (THUẬT TOÁN PHÂN BỔ)
@@ -254,13 +253,11 @@
 
         const WHEEL_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#f43f5e', '#ec4899', '#14b8a6', '#eab308', '#22c55e'];
 
-        // Thuật toán chia đều ngẫu nhiên, không trùng lặp sản phẩm cho 1 user
         function generateValidAllocation(products, users) {
             let attempts = 0;
             while (attempts < 3000) {
                 attempts++;
                 let pool = [];
-                // Mỗi sản phẩm xuất hiện 3 lần (3 người chấm)
                 products.forEach(p => { pool.push(p.id, p.id, p.id); });
                 pool.sort(() => Math.random() - 0.5);
 
@@ -289,12 +286,11 @@
                 }
                 if (success) return allocation;
             }
-            return null; // Quá 3000 lần thử không thành công
+            return null;
         }
 
         function createDefaultState() {
             const prods = Array.from({ length: 31 }, (_, i) => ({ id: `prod_${i+1}`, name: `Sản phẩm ${i+1}`, takenBy: [] }));
-            // 5 người đầu chấm 12, 3 người sau chấm 11 (Tổng 12*5 + 11*3 = 93 = 31*3)
             const users = Array.from({ length: 8 }, (_, i) => ({ 
                 id: `user_${i+1}`, username: `user${i+1}`, password: '123', name: `Người chơi ${i+1}`, 
                 role: 'user', target: i < 5 ? 12 : 11, hasSpun: false 
@@ -309,7 +305,6 @@
             };
         }
 
-        // ĐỒNG BỘ DỮ LIỆU REAL-TIME TỪ FIREBASE
         dbRef.on('value', (snapshot) => {
             const data = snapshot.val();
             if (!data || !data.allocation) {
@@ -328,7 +323,6 @@
             if (!currentUser) {
                 renderQuickLoginList();
             } else {
-                // Update specific values if user was modified elsewhere
                 if(currentUser.role !== 'admin') {
                     const freshUser = appState.users.find(u => u.id === currentUser.id);
                     if (freshUser) currentUser = freshUser;
@@ -342,7 +336,6 @@
         
         function showToast(msg, type = 'info') { const c = document.getElementById('toast-container'), t = document.createElement('div'); const cols = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-slate-800 text-white' }; const ics = { success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' }; t.className = `${cols[type] || cols.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm transform pointer-events-auto`; t.innerHTML = `<i class="fa-solid ${ics[type]}"></i><span>${msg}</span>`; c.appendChild(t); setTimeout(() => { t.classList.add('opacity-0', 'translate-x-4'); setTimeout(() => t.remove(), 300); }, 3000); }
 
-        /* Đăng nhập */
         function renderQuickLoginList() {
             if(!appState || !appState.users) return;
             document.getElementById('quick-login-users').innerHTML = appState.users.map(u => {
@@ -366,7 +359,6 @@
         }
         function logout() { if(isSpinning){ showToast('Đang quay, vui lòng đợi!', 'warning'); return; } currentUser = null; document.getElementById('app-screen').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('login-username').value = ''; document.getElementById('login-password').value = ''; renderQuickLoginList(); }
 
-        /* Vẽ Vòng Quay */
         function resizeAndDrawWheel() {
             const cv = document.getElementById('wheel-canvas'); if (!cv) return;
             const sz = cv.parentElement.clientWidth || 340, dpr = window.devicePixelRatio || 1;
@@ -387,7 +379,6 @@
             for (let i=0; i<20; i++) { const ang = (i*Math.PI*2)/20 + currentRotation, dx = cx + Math.cos(ang)*(r+2.5), dy = cy + Math.sin(ang)*(r+2.5); ctx.beginPath(); ctx.arc(dx,dy,2,0,Math.PI*2); ctx.fillStyle = i%2===0 ? '#fde047' : '#fff'; ctx.fill(); }
         }
 
-        /* Logic Quay */
         function startSpin() {
             if (isSpinning || !currentUser || currentUser.role === 'admin' || currentUser.hasSpun) return;
             if (!appState.allocation || !appState.allocation[currentUser.id]) return showToast('Lỗi phân bổ! Yêu cầu Admin đặt lại kết quả.', 'error');
@@ -417,7 +408,6 @@
             saveStateToOnline();
             confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
             
-            // Render Modal
             const listHtml = myPicks.map(pid => {
                 const p = appState.products.find(x => x.id === pid);
                 return `<div class="p-2.5 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-bold text-indigo-900 shadow-sm">${p.name}</div>`;
@@ -429,7 +419,6 @@
         }
         function closeWinModal() { document.getElementById('win-modal').classList.add('hidden'); }
 
-        /* Cập nhật Giao Diện */
         function updateAllUI() {
             if(!currentUser) return;
             const totalPicked = appState.users.filter(u=>u.hasSpun).length;
@@ -467,7 +456,6 @@
             }).join('');
         }
 
-        // BIỂU THỐNG KÊ MỖI SP 3 DÒNG
         function renderProductsTable() {
             let html = '';
             appState.products.forEach((p, idx) => {
@@ -523,7 +511,6 @@
             saveStateToOnline(); showToast('Đã tạo bảng phân bổ mới!', 'success');
         }
 
-        /* Xuất CSV (Mỗi SP 3 dòng) */
         function exportCSV() {
             let c = '\uFEFFSTT,Tên Sản Phẩm,Lượt Chấm,Người Chấm\n';
             appState.products.forEach((p, i) => {
