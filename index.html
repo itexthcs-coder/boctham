@@ -27,7 +27,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         @keyframes pulse-ring { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
         .btn-spin-pulse:not(:disabled) { animation: pulse-ring 2s infinite; }
-        #loading-screen { position: fixed; inset: 0; background: white; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #loading-screen { position: fixed; inset: 0; background: white; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
@@ -35,7 +35,8 @@
     <!-- Loading Screen -->
     <div id="loading-screen">
         <i class="fa-solid fa-circle-notch fa-spin text-4xl text-indigo-600 mb-4"></i>
-        <p class="text-slate-600 font-medium animate-pulse">Đang kết nối tới hệ thống phân công Online...</p>
+        <p class="text-slate-700 font-semibold animate-pulse">Đang kết nối tới hệ thống phân công Online...</p>
+        <p class="text-xs text-slate-400 mt-2">Vui lòng đợi trong giây lát...</p>
     </div>
 
     <!-- Toast Notification -->
@@ -52,6 +53,13 @@
                     <h1 class="text-2xl font-extrabold text-slate-900">Phân Công Chấm SP</h1>
                     <p class="text-sm text-slate-500 mt-1">Hệ thống phân chia ngẫu nhiên 3 người chấm/SP.</p>
                 </div>
+
+                <!-- Cảnh báo nếu mất kết nối Firebase -->
+                <div id="firebase-warning-banner" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
+                    <div class="font-bold flex items-center gap-1.5 mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Chưa kết nối được máy chủ Online!</div>
+                    <span id="firebase-warning-detail">Dữ liệu hiện tại chỉ lưu tạm trên máy bạn. Hãy kiểm tra lại Firebase Rules.</span>
+                </div>
+
                 <form id="login-form" class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Tên đăng nhập</label>
@@ -104,7 +112,10 @@
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-lg shadow-sm"><i class="fa-solid fa-dharmachakra"></i></div>
                     <div>
-                        <span class="font-extrabold text-slate-900 text-base sm:text-lg block leading-none">Hệ Thống Phân Công <span class="text-emerald-500 text-xs ml-1"><i class="fa-solid fa-wifi"></i> Live</span></span>
+                        <span class="font-extrabold text-slate-900 text-base sm:text-lg block leading-none">
+                            Hệ Thống Phân Công 
+                            <span id="connection-badge" class="text-emerald-500 text-xs ml-1"><i class="fa-solid fa-wifi"></i> Live</span>
+                        </span>
                         <span class="text-[11px] text-slate-500 font-medium" id="header-stats-text">Đang tải...</span>
                     </div>
                 </div>
@@ -250,6 +261,7 @@
         let currentUser = null;
         let isSpinning = false;
         let currentRotation = 0;
+        let isFirebaseOnline = false;
 
         const WHEEL_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#f43f5e', '#ec4899', '#14b8a6', '#eab308', '#22c55e'];
 
@@ -305,39 +317,103 @@
             };
         }
 
-        dbRef.on('value', (snapshot) => {
-            const data = snapshot.val();
-            if (!data || !data.allocation) {
-                appState = createDefaultState();
-                dbRef.set(appState);
-            } else {
-                appState = data;
-                if(!appState.products) appState.products = [];
-                if(!appState.users) appState.users = [];
-                appState.products.forEach(p => { if(!p.takenBy) p.takenBy = []; });
-            }
-            
-            document.getElementById('loading-screen').style.display = 'none';
-            document.getElementById('login-screen').classList.remove('hidden');
+        function updateConnectionBadge(online, errorMsg = '') {
+            isFirebaseOnline = online;
+            const badge = document.getElementById('connection-badge');
+            const warningBanner = document.getElementById('firebase-warning-banner');
+            const warningDetail = document.getElementById('firebase-warning-detail');
 
+            if (online) {
+                badge.className = 'text-emerald-500 text-xs ml-1';
+                badge.innerHTML = '<i class="fa-solid fa-wifi"></i> Live';
+                warningBanner.classList.add('hidden');
+            } else {
+                badge.className = 'text-rose-500 text-xs ml-1';
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Offline';
+                warningBanner.classList.remove('hidden');
+                if (errorMsg) warningDetail.textContent = errorMsg;
+            }
+        }
+
+        function bootUI() {
+            document.getElementById('loading-screen').style.display = 'none';
             if (!currentUser) {
+                document.getElementById('login-screen').classList.remove('hidden');
                 renderQuickLoginList();
             } else {
-                if(currentUser.role !== 'admin') {
+                if (currentUser.role !== 'admin') {
                     const freshUser = appState.users.find(u => u.id === currentUser.id);
                     if (freshUser) currentUser = freshUser;
                 }
                 updateAllUI();
                 if (!isSpinning) resizeAndDrawWheel();
             }
+        }
+
+        // Lắng nghe trạng thái kết nối thực tế từ Firebase
+        db.ref('.info/connected').on('value', (snap) => {
+            if (snap.val() === true) {
+                updateConnectionBadge(true);
+            }
         });
 
-        function saveStateToOnline() { dbRef.set(appState); }
+        // Lắng nghe dữ liệu chính + Bắt lỗi nếu bị chặn Rules
+        dbRef.on('value', (snapshot) => {
+            updateConnectionBadge(true);
+            const data = snapshot.val();
+            if (!data || !data.allocation) {
+                appState = createDefaultState();
+                dbRef.set(appState).catch(err => {
+                    updateConnectionBadge(false, 'Không có quyền ghi dữ liệu lên Firebase (Kiểm tra Rules).');
+                });
+            } else {
+                appState = data;
+                if (!appState.products) appState.products = [];
+                if (!appState.users) appState.users = [];
+                appState.products.forEach(p => { if (!p.takenBy) p.takenBy = []; });
+            }
+            bootUI();
+        }, (error) => {
+            console.error('Firebase Error:', error);
+            if (!appState) appState = createDefaultState();
+            updateConnectionBadge(false, `Lỗi Firebase (${error.code}): Hãy mở quyền .read và .write trong Firebase Rules.`);
+            showToast('Lỗi kết nối máy chủ Online! Đang mở chế độ dự phòng.', 'error');
+            bootUI();
+        });
+
+        // Cơ chế chống treo màn hình chờ sau 5 giây nếu mạng chặn Firebase
+        setTimeout(() => {
+            if (document.getElementById('loading-screen').style.display !== 'none') {
+                if (!appState) appState = createDefaultState();
+                updateConnectionBadge(false, 'Không thể kết nối tới Firebase (Quá thời gian chờ hoặc bị chặn mạng).');
+                showToast('Kết nối Online quá chậm, đã chuyển sang giao diện dự phòng.', 'warning');
+                bootUI();
+            }
+        }, 5000);
+
+        function saveStateToOnline() {
+            if (!isFirebaseOnline) {
+                showToast('Đang ở chế độ Offline, dữ liệu không được đồng bộ lên mạng!', 'warning');
+                updateAllUI();
+                return;
+            }
+            dbRef.set(appState).catch(err => {
+                showToast('Lỗi lưu dữ liệu: ' + err.message, 'error');
+            });
+        }
         
-        function showToast(msg, type = 'info') { const c = document.getElementById('toast-container'), t = document.createElement('div'); const cols = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-slate-800 text-white' }; const ics = { success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' }; t.className = `${cols[type] || cols.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm transform pointer-events-auto`; t.innerHTML = `<i class="fa-solid ${ics[type]}"></i><span>${msg}</span>`; c.appendChild(t); setTimeout(() => { t.classList.add('opacity-0', 'translate-x-4'); setTimeout(() => t.remove(), 300); }, 3000); }
+        function showToast(msg, type = 'info') { 
+            const c = document.getElementById('toast-container'), t = document.createElement('div'); 
+            const cols = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-slate-800 text-white' }; 
+            const ics = { success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' }; 
+            t.className = `${cols[type] || cols.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm transform transition-all duration-300 pointer-events-auto`; 
+            t.innerHTML = `<i class="fa-solid ${ics[type]}"></i><span>${msg}</span>`; 
+            c.appendChild(t); 
+            setTimeout(() => { t.classList.add('opacity-0', 'translate-x-4'); setTimeout(() => t.remove(), 300); }, 3500); 
+        }
 
         function renderQuickLoginList() {
-            if(!appState || !appState.users) return;
+            if (!appState || !appState.users) return;
             document.getElementById('quick-login-users').innerHTML = appState.users.map(u => {
                 const isFull = u.hasSpun;
                 return `<button onclick="quickLogin('${u.username}', '${u.password}')" class="p-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl flex items-center justify-between text-left group">
@@ -345,19 +421,43 @@
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white'}">${isFull ? u.target+'/'+u.target : '0/'+u.target}</span></button>`;
             }).join('');
         }
-        document.getElementById('login-form').addEventListener('submit', e => { e.preventDefault(); attemptLogin(document.getElementById('login-username').value.trim().toLowerCase(), document.getElementById('login-password').value.trim()); });
+
+        document.getElementById('login-form').addEventListener('submit', e => { 
+            e.preventDefault(); 
+            attemptLogin(document.getElementById('login-username').value.trim().toLowerCase(), document.getElementById('login-password').value.trim()); 
+        });
+
         function quickLogin(u, p) { attemptLogin(u.toLowerCase(), p); }
+
         function attemptLogin(u, p) {
-            if (u === 'admin' && (p === appState.admin.password || p === 'admin123' || p === '123')) { currentUser = appState.admin; enterApp(); showToast('Đã đăng nhập Admin', 'success'); return; }
+            if (u === 'admin' && (p === appState.admin.password || p === 'admin123' || p === '123')) { 
+                currentUser = appState.admin; enterApp(); showToast('Đã đăng nhập Admin', 'success'); return; 
+            }
             const f = appState.users.find(x => x.username.toLowerCase() === u && x.password === p);
-            if (f) { currentUser = f; enterApp(); showToast(`Xin chào, ${f.name}!`, 'success'); } else showToast('Sai tài khoản hoặc mật khẩu!', 'error');
+            if (f) { 
+                currentUser = f; enterApp(); showToast(`Xin chào, ${f.name}!`, 'success'); 
+            } else {
+                showToast('Sai tài khoản hoặc mật khẩu!', 'error');
+            }
         }
+
         function enterApp() {
-            document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('login-screen').classList.add('hidden'); 
+            document.getElementById('app-screen').classList.remove('hidden');
             switchTab(currentUser.role === 'admin' ? 'admin' : 'players');
-            updateAllUI(); resizeAndDrawWheel();
+            updateAllUI(); 
+            resizeAndDrawWheel();
         }
-        function logout() { if(isSpinning){ showToast('Đang quay, vui lòng đợi!', 'warning'); return; } currentUser = null; document.getElementById('app-screen').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('login-username').value = ''; document.getElementById('login-password').value = ''; renderQuickLoginList(); }
+
+        function logout() { 
+            if (isSpinning) { showToast('Đang quay, vui lòng đợi!', 'warning'); return; } 
+            currentUser = null; 
+            document.getElementById('app-screen').classList.add('hidden'); 
+            document.getElementById('login-screen').classList.remove('hidden'); 
+            document.getElementById('login-username').value = ''; 
+            document.getElementById('login-password').value = ''; 
+            renderQuickLoginList(); 
+        }
 
         function resizeAndDrawWheel() {
             const cv = document.getElementById('wheel-canvas'); if (!cv) return;
@@ -365,11 +465,13 @@
             cv.width = sz * dpr; cv.height = sz * dpr;
             const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); drawWheel(ctx, sz, sz);
         }
+
         function drawWheel(ctx, w, h) {
-            const cx = w/2, cy = h/2, r = Math.min(cx, cy) - 8, c = 31;
+            if (!appState || !appState.products || appState.products.length === 0) return;
+            const cx = w/2, cy = h/2, r = Math.min(cx, cy) - 8, c = appState.products.length;
             ctx.clearRect(0,0,w,h); ctx.beginPath(); ctx.arc(cx,cy,r+5,0,Math.PI*2); ctx.fillStyle = '#1e293b'; ctx.fill();
             const arc = (Math.PI*2)/c;
-            for(let i=0; i<c; i++){
+            for (let i=0; i<c; i++) {
                 const sa = currentRotation + i*arc, ea = sa + arc;
                 ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,sa,ea); ctx.closePath();
                 ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length]; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
@@ -397,47 +499,82 @@
         }
 
         function handleWin() {
-            const userInState = appState.users.find(u => u.id === currentUser.id);
-            if(userInState) userInState.hasSpun = true;
-            
-            const myPicks = appState.allocation[currentUser.id];
-            myPicks.forEach(pid => {
-                const prod = appState.products.find(x => x.id === pid);
-                if(prod) prod.takenBy.push({ id: currentUser.id, name: currentUser.name, time: new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}) });
-            });
-            saveStateToOnline();
+            const timeStr = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+            const userId = currentUser.id;
+            const userName = currentUser.name;
+            const myPicks = appState.allocation[userId] || [];
+
+            const applyResultToState = (stateObj) => {
+                if (!stateObj) return stateObj;
+                const u = stateObj.users.find(x => x.id === userId);
+                if (u && !u.hasSpun) {
+                    u.hasSpun = true;
+                    const picks = stateObj.allocation[userId] || [];
+                    picks.forEach(pid => {
+                        const prod = stateObj.products.find(x => x.id === pid);
+                        if (prod) {
+                            if (!prod.takenBy) prod.takenBy = [];
+                            if (!prod.takenBy.some(t => t.id === userId)) {
+                                prod.takenBy.push({ id: userId, name: userName, time: timeStr });
+                            }
+                        }
+                    });
+                }
+                return stateObj;
+            };
+
+            // Cập nhật cục bộ ngay lập tức
+            applyResultToState(appState);
+
+            // Dùng Transaction trên Firebase để tránh xung đột khi nhiều người quay cùng giây
+            if (isFirebaseOnline) {
+                dbRef.transaction((currentData) => {
+                    return applyResultToState(currentData);
+                });
+            } else {
+                updateAllUI();
+                showToast('Đang ở chế độ Offline, kết quả chỉ lưu trên máy này!', 'warning');
+            }
+
             confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
             
             const listHtml = myPicks.map(pid => {
                 const p = appState.products.find(x => x.id === pid);
-                return `<div class="p-2.5 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-bold text-indigo-900 shadow-sm">${p.name}</div>`;
+                return `<div class="p-2.5 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-bold text-indigo-900 shadow-sm">${p ? p.name : pid}</div>`;
             }).join('');
             
             document.getElementById('win-product-name').innerHTML = `<div class="grid grid-cols-2 gap-2 max-h-[45vh] overflow-y-auto px-1">${listHtml}</div>`;
             document.getElementById('win-modal-subtext').textContent = `Tuyệt vời! Hệ thống đã chọn ngẫu nhiên đủ ${myPicks.length} sản phẩm theo chỉ tiêu của bạn.`;
             document.getElementById('win-modal').classList.remove('hidden');
         }
+
         function closeWinModal() { document.getElementById('win-modal').classList.add('hidden'); }
 
         function updateAllUI() {
-            if(!currentUser) return;
+            if (!currentUser || !appState) return;
             const totalPicked = appState.users.filter(u=>u.hasSpun).length;
             document.getElementById('header-stats-text').textContent = `Đã quay: ${totalPicked}/8 người`;
             
             const ava = document.getElementById('current-user-avatar'), nm = document.getElementById('current-user-name'), tu = document.getElementById('current-user-turns');
             nm.textContent = currentUser.name;
-            if(currentUser.role === 'admin') { ava.textContent = 'AD'; ava.className = 'w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs font-bold'; tu.textContent = 'Quản trị'; tu.className = 'text-[11px] font-semibold text-amber-600'; } 
-            else { ava.textContent = currentUser.username.toUpperCase(); ava.className = 'w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold'; tu.textContent = currentUser.hasSpun ? `Đã hoàn thành ${currentUser.target}/${currentUser.target}` : `Chưa quay`; tu.className = 'text-[11px] font-semibold text-indigo-600'; }
+            if (currentUser.role === 'admin') { 
+                ava.textContent = 'AD'; ava.className = 'w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs font-bold'; 
+                tu.textContent = 'Quản trị'; tu.className = 'text-[11px] font-semibold text-amber-600'; 
+            } else { 
+                ava.textContent = currentUser.username.toUpperCase(); ava.className = 'w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold'; 
+                tu.textContent = currentUser.hasSpun ? `Đã hoàn thành ${currentUser.target}/${currentUser.target}` : `Chưa quay`; 
+                tu.className = 'text-[11px] font-semibold text-indigo-600'; 
+            }
             
             updateSpinButtonsState(); renderPlayersSummary(); renderProductsTable(); renderAdminPanel();
         }
 
         function updateSpinButtonsState() {
             const mb = document.getElementById('main-spin-btn'), mbt = document.getElementById('main-spin-btn-text'), sb = document.getElementById('turn-status-box');
-            if(isSpinning){ mb.disabled=true; mbt.textContent='ĐANG QUAY...'; return; }
-            if(currentUser.role==='admin'){ mb.disabled=true; mbt.textContent='ADMIN KHÔNG QUAY'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-amber-800'; sb.innerHTML='Chế độ Admin.'; return; }
+            if (isSpinning) { mb.disabled=true; mbt.textContent='ĐANG QUAY...'; return; }
+            if (currentUser.role==='admin') { mb.disabled=true; mbt.textContent='ADMIN KHÔNG QUAY'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-amber-800'; sb.innerHTML='Chế độ Admin.'; return; }
             
-            if(currentUser.hasSpun){ mb.disabled=true; mbt.textContent='ĐÃ NHẬN ĐỦ SẢN PHẨM'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-800'; sb.innerHTML=`Bạn đã hoàn thành nhận đủ <strong>${currentUser.target}</strong> sản phẩm.`; return; }
+            if (currentUser.hasSpun) { mb.disabled=true; mbt.textContent='ĐÃ NHẬN ĐỦ SẢN PHẨM'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-800'; sb.innerHTML=`Bạn đã hoàn thành nhận đủ <strong>${currentUser.target}</strong> sản phẩm.`; return; }
             mb.disabled=false; mbt.textContent=`BẤM QUAY ĐỂ NHẬN ${currentUser.target} SẢN PHẨM`; sb.className='w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center text-xs text-indigo-900'; sb.innerHTML=`Chỉ tiêu của bạn là <strong>${currentUser.target} sản phẩm</strong>.`;
         }
 
@@ -445,9 +582,12 @@
             document.getElementById('players-summary-grid').innerHTML = appState.users.map(u => {
                 const im = currentUser && currentUser.id === u.id;
                 let itemsHtml = '';
-                if(u.hasSpun) {
+                if (u.hasSpun) {
                     const picks = appState.allocation[u.id] || [];
-                    picks.forEach(pid => { const p = appState.products.find(x => x.id === pid); itemsHtml += `<div class="text-[11px] py-1 px-2 bg-indigo-50/80 text-indigo-950 rounded truncate" title="${p.name}">${p.name}</div>`; });
+                    picks.forEach(pid => { 
+                        const p = appState.products.find(x => x.id === pid); 
+                        if (p) itemsHtml += `<div class="text-[11px] py-1 px-2 bg-indigo-50/80 text-indigo-950 rounded truncate" title="${p.name}">${p.name}</div>`; 
+                    });
                 } else {
                     itemsHtml = `<div class="text-xs text-slate-400 italic py-2 col-span-2">Chưa tiến hành quay bốc thăm</div>`;
                 }
@@ -459,8 +599,8 @@
         function renderProductsTable() {
             let html = '';
             appState.products.forEach((p, idx) => {
-                for(let i=0; i<3; i++) {
-                    let taker = p.takenBy[i];
+                for (let i=0; i<3; i++) {
+                    let taker = p.takenBy && p.takenBy[i];
                     let isLast = i === 2;
                     html += `
                     <tr class="border-b ${isLast ? 'border-slate-200 bg-slate-50/30' : 'border-slate-100 hover:bg-indigo-50/40'}">
@@ -475,38 +615,57 @@
             document.getElementById('products-table-body').innerHTML = html;
         }
 
-        function switchTab(t) { ['players','products','admin'].forEach(x => { document.getElementById(`tab-btn-${x}`).className = `tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition whitespace-nowrap ${x===t ? 'font-bold border-indigo-600 text-indigo-600 bg-white' : 'border-transparent text-slate-500 hover:text-slate-700'}`; document.getElementById(`tab-content-${x}`).classList.toggle('hidden', x!==t); }); }
+        function switchTab(t) { 
+            ['players','products','admin'].forEach(x => { 
+                document.getElementById(`tab-btn-${x}`).className = `tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition whitespace-nowrap ${x===t ? 'font-bold border-indigo-600 text-indigo-600 bg-white' : 'border-transparent text-slate-500 hover:text-slate-700'}`; 
+                document.getElementById(`tab-content-${x}`).classList.toggle('hidden', x!==t); 
+            }); 
+        }
         
         function renderAdminPanel() {
-            const i = currentUser && currentUser.role === 'admin'; document.getElementById('non-admin-notice').classList.toggle('hidden', i); document.getElementById('admin-controls-wrapper').classList.toggle('opacity-50', !i); document.getElementById('admin-controls-wrapper').classList.toggle('pointer-events-none', !i);
+            const i = currentUser && currentUser.role === 'admin'; 
+            document.getElementById('non-admin-notice').classList.toggle('hidden', i); 
+            document.getElementById('admin-controls-wrapper').classList.toggle('opacity-50', !i); 
+            document.getElementById('admin-controls-wrapper').classList.toggle('pointer-events-none', !i);
             document.getElementById('admin-products-textarea').value = appState.products.map(p=>p.name).join('\n');
             document.getElementById('admin-users-editor').innerHTML = appState.users.map((u,x)=>`<div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200"><span class="text-xs font-bold text-slate-500 w-14">${u.username}:</span><input type="text" id="edit-user-${x}" value="${u.name}" class="w-full px-2 py-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg"></div>`).join('');
         }
+
         function saveProductsList() {
-            if(currentUser.role!=='admin') return; 
+            if (currentUser.role!=='admin') return; 
             const l = document.getElementById('admin-products-textarea').value.split('\n').map(s=>s.trim()).filter(Boolean); 
-            if(l.length !== 31) return showToast(`BẮT BUỘC nhập đúng 31 sản phẩm (hiện có ${l.length})`, 'error');
+            if (l.length !== 31) return showToast(`BẮT BUỘC nhập đúng 31 sản phẩm (hiện có ${l.length})`, 'error');
             
             appState.products = l.map((n,i)=>({ id:`prod_${i+1}_${Date.now()}`, name:n, takenBy:[] })); 
             appState.users.forEach(u => u.hasSpun = false);
             
             const alloc = generateValidAllocation(appState.products, appState.users);
-            if(!alloc) return showToast('Lỗi khi chia ngẫu nhiên! Thử lại', 'error');
+            if (!alloc) return showToast('Lỗi khi chia ngẫu nhiên! Thử lại', 'error');
             appState.allocation = alloc;
             
             saveStateToOnline(); showToast('Đã lưu & Đặt lại phân công!', 'success');
         }
+
         function saveUsersList() {
-            if(currentUser.role!=='admin') return; 
-            appState.users.forEach((u,i)=>{ const v = document.getElementById(`edit-user-${i}`).value.trim(); if(v) { u.name = v; appState.products.forEach(p=>{ p.takenBy.forEach(t=>{ if(t.id===u.id) t.name=v; }) }); }}); 
+            if (currentUser.role!=='admin') return; 
+            appState.users.forEach((u,i)=>{ 
+                const v = document.getElementById(`edit-user-${i}`).value.trim(); 
+                if (v) { 
+                    u.name = v; 
+                    appState.products.forEach(p=>{ 
+                        if (p.takenBy) p.takenBy.forEach(t=>{ if(t.id===u.id) t.name=v; }); 
+                    }); 
+                }
+            }); 
             saveStateToOnline(); showToast('Đã lưu tên người chấm!', 'success');
         }
+
         function confirmResetData() {
-            if(!confirm('Xóa kết quả của TẤT CẢ 8 người và Xáo trộn ngẫu nhiên phân công lại từ đầu?')) return;
+            if (!confirm('Xóa kết quả của TẤT CẢ 8 người và Xáo trộn ngẫu nhiên phân công lại từ đầu?')) return;
             appState.products.forEach(p=>{ p.takenBy=[]; }); 
             appState.users.forEach(u=>{ u.hasSpun=false; }); 
             const alloc = generateValidAllocation(appState.products, appState.users);
-            if(!alloc) return showToast('Lỗi xáo trộn!', 'error');
+            if (!alloc) return showToast('Lỗi xáo trộn!', 'error');
             appState.allocation = alloc;
             saveStateToOnline(); showToast('Đã tạo bảng phân bổ mới!', 'success');
         }
@@ -514,8 +673,8 @@
         function exportCSV() {
             let c = '\uFEFFSTT,Tên Sản Phẩm,Lượt Chấm,Người Chấm\n';
             appState.products.forEach((p, i) => {
-                for(let k=0; k<3; k++){
-                    let u = p.takenBy[k] ? p.takenBy[k].name : '';
+                for (let k=0; k<3; k++) {
+                    let u = (p.takenBy && p.takenBy[k]) ? p.takenBy[k].name : '';
                     let stt = k === 0 ? (i+1) : '';
                     let name = k === 0 ? p.name.replace(/"/g,'""') : '';
                     c += `"${stt}","${name}","Người ${k+1}","${u.replace(/"/g,'""')}"\n`;
@@ -524,7 +683,7 @@
             const u = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})), a = document.createElement('a'); a.href = u; a.download = `ket-qua-cham-${new Date().getTime()}.csv`; a.click(); URL.revokeObjectURL(u);
         }
 
-        window.addEventListener('resize', () => { if(currentUser && !isSpinning) resizeAndDrawWheel(); });
+        window.addEventListener('resize', () => { if (currentUser && !isSpinning) resizeAndDrawWheel(); });
     </script>
 </body>
 </html>
