@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vòng Quay Bốc Thăm Online - 31 Sản Phẩm</title>
+    <title>Hệ Thống Phân Công Chấm Sản Phẩm</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Inter & Font Awesome -->
+    <!-- Font & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti cho hiệu ứng pháo giấy -->
+    <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     
     <!-- FIREBASE SDK -->
@@ -27,35 +27,31 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         @keyframes pulse-ring { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
         .btn-spin-pulse:not(:disabled) { animation: pulse-ring 2s infinite; }
-        
-        /* Loading Screen */
         #loading-screen { position: fixed; inset: 0; background: white; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
 
-    <!-- MÀN HÌNH CHỜ KẾT NỐI -->
+    <!-- Loading Screen -->
     <div id="loading-screen">
         <i class="fa-solid fa-circle-notch fa-spin text-4xl text-indigo-600 mb-4"></i>
-        <p class="text-slate-600 font-medium animate-pulse">Đang kết nối dữ liệu Online...</p>
+        <p class="text-slate-600 font-medium animate-pulse">Đang kết nối tới hệ thống phân công Online...</p>
     </div>
 
-    <!-- Thông báo Toast -->
+    <!-- Toast Notification -->
     <div id="toast-container" class="fixed top-4 right-4 z-[999] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
     <!-- MÀN HÌNH ĐĂNG NHẬP -->
     <div id="login-screen" class="hidden min-h-screen flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-4xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-12">
-            <!-- Form đăng nhập -->
             <div class="p-6 sm:p-8 md:col-span-5 flex flex-col justify-center bg-white">
                 <div class="mb-6">
                     <div class="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-2xl mb-4 shadow-md shadow-indigo-200">
-                        <i class="fa-solid fa-dharmachakra fa-spin" style="--fa-animation-duration: 10s;"></i>
+                        <i class="fa-solid fa-clipboard-check"></i>
                     </div>
-                    <h1 class="text-2xl font-extrabold text-slate-900">Bốc Thăm Online</h1>
-                    <p class="text-sm text-slate-500 mt-1">Dữ liệu đồng bộ trực tiếp cho tất cả 8 người tham gia.</p>
+                    <h1 class="text-2xl font-extrabold text-slate-900">Phân Công Chấm SP</h1>
+                    <p class="text-sm text-slate-500 mt-1">Hệ thống phân chia ngẫu nhiên 3 người chấm/SP.</p>
                 </div>
-
                 <form id="login-form" class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Tên đăng nhập</label>
@@ -77,20 +73,25 @@
                 </form>
             </div>
 
-            <!-- Đăng nhập nhanh 1-Click -->
+            <!-- Cột phải: Đăng nhập nhanh 1-Click -->
             <div class="p-6 sm:p-8 md:col-span-7 bg-slate-50 border-t md:border-t-0 md:border-l border-slate-100 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Đăng nhập nhanh</h2>
-                        <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2.5 py-0.5 rounded-full">MK chung: 123</span>
+                        <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2.5 py-0.5 rounded-full">MK: 123</span>
                     </div>
-                    <button type="button" onclick="quickLogin('admin', 'admin123')" class="w-full mb-4 p-3 bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-xl shadow-sm flex items-center justify-between transition hover:from-slate-700 hover:to-slate-800 group">
+                    <!-- Nút Admin -->
+                    <button type="button" onclick="quickLogin('admin', 'admin123')" class="w-full mb-4 p-3 bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-xl shadow-sm flex items-center justify-between transition group hover:from-slate-700 hover:to-slate-800">
                         <div class="flex items-center gap-3">
                             <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold"><i class="fa-solid fa-crown"></i></div>
-                            <div class="text-left"><div class="font-bold text-sm">Quản Trị Viên (Admin)</div><div class="text-xs text-slate-400">Cài đặt danh sách quà, người chơi & Reset</div></div>
+                            <div class="text-left">
+                                <div class="font-bold text-sm">Quản Trị Viên (Admin)</div>
+                                <div class="text-xs text-slate-400">Quản lý hệ thống & Đặt lại phân công</div>
+                            </div>
                         </div>
                     </button>
-                    <div id="quick-login-users" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                    <!-- Danh sách 8 người chơi -->
+                    <div id="quick-login-users" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
                 </div>
             </div>
         </div>
@@ -103,19 +104,21 @@
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-lg shadow-sm"><i class="fa-solid fa-dharmachakra"></i></div>
                     <div>
-                        <span class="font-extrabold text-slate-900 text-base sm:text-lg block leading-none">Vòng Quay <span class="text-emerald-500 text-xs ml-1"><i class="fa-solid fa-wifi"></i> Online</span></span>
-                        <span class="text-[11px] text-slate-500 font-medium" id="header-stats-text">Còn lại: --/31 sản phẩm</span>
+                        <span class="font-extrabold text-slate-900 text-base sm:text-lg block leading-none">Hệ Thống Phân Công <span class="text-emerald-500 text-xs ml-1"><i class="fa-solid fa-wifi"></i> Live</span></span>
+                        <span class="text-[11px] text-slate-500 font-medium" id="header-stats-text">Đang tải...</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-4">
                     <div id="user-badge" class="flex items-center gap-2.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
                         <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold" id="current-user-avatar">U</div>
                         <div class="text-left">
-                            <div class="text-xs font-bold text-slate-800 leading-tight" id="current-user-name">Người chơi</div>
-                            <div class="text-[11px] font-semibold text-indigo-600 leading-tight" id="current-user-turns">Đã bốc: 0/4</div>
+                            <div class="text-xs font-bold text-slate-800 leading-tight" id="current-user-name">User</div>
+                            <div class="text-[11px] font-semibold text-indigo-600 leading-tight" id="current-user-turns">...</div>
                         </div>
                     </div>
-                    <button onclick="logout()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 border border-rose-200/60"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Thoát</span></button>
+                    <button onclick="logout()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 border border-rose-200/60">
+                        <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Thoát</span>
+                    </button>
                 </div>
             </div>
         </header>
@@ -123,56 +126,59 @@
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             <!-- CỘT TRÁI: VÒNG QUAY -->
-            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col items-center">
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col items-center relative">
                 <div class="w-full flex items-center justify-between mb-4">
-                    <h2 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-bullseye text-indigo-600"></i> Bốc Thăm</h2>
-                    <button id="btn-sound" onclick="toggleSound()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition"><i class="fa-solid fa-volume-high mr-1"></i> Âm thanh: Bật</button>
+                    <h2 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-bullseye text-indigo-600"></i> Bốc Thăm (Nhận 1 Lần)</h2>
                 </div>
+                
                 <div class="wheel-container w-full max-w-[360px] aspect-square my-2 flex items-center justify-center">
                     <div class="wheel-pointer"></div>
                     <canvas id="wheel-canvas" class="w-full h-full rounded-full"></canvas>
-                    <button id="center-spin-btn" onclick="startSpin()" class="absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-indigo-600 shadow-xl flex flex-col items-center justify-center text-indigo-700 font-extrabold text-xs sm:text-sm hover:scale-105 active:scale-95 transition z-10 disabled:opacity-50 disabled:cursor-not-allowed">QUAY</button>
                 </div>
-                <div id="turn-status-box" class="w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center text-xs"></div>
-                <button id="main-spin-btn" onclick="startSpin()" class="btn-spin-pulse w-full mt-4 py-3.5 px-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 text-white font-bold text-base rounded-xl shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                    <i class="fa-solid fa-play"></i><span id="main-spin-btn-text">BẮT ĐẦU QUAY</span>
+                
+                <div id="turn-status-box" class="w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center text-xs text-indigo-900"></div>
+                
+                <button id="main-spin-btn" onclick="startSpin()" class="btn-spin-pulse w-full mt-4 py-4 px-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base rounded-xl shadow-lg disabled:opacity-50 transition flex items-center justify-center gap-2 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-play"></i><span id="main-spin-btn-text">QUAY ĐỂ NHẬN SẢN PHẨM</span>
                 </button>
-                <div id="my-won-items-box" class="w-full mt-5 pt-4 border-t border-slate-100">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sản phẩm bạn đã bốc:</div>
-                    <div id="my-won-items-list" class="grid grid-cols-2 gap-2"></div>
-                </div>
             </div>
 
             <!-- CỘT PHẢI: TABS -->
             <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
                 <div class="flex border-b border-slate-200 bg-slate-50/70 px-2 pt-2 gap-1 overflow-x-auto">
-                    <button onclick="switchTab('players')" id="tab-btn-players" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white whitespace-nowrap"><i class="fa-solid fa-users mr-1.5"></i> Kết Quả Live</button>
-                    <button onclick="switchTab('products')" id="tab-btn-products" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap"><i class="fa-solid fa-gift mr-1.5"></i> 31 Sản Phẩm</button>
-                    <button onclick="switchTab('admin')" id="tab-btn-admin" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap"><i class="fa-solid fa-sliders mr-1.5"></i> Quản Trị</button>
+                    <button onclick="switchTab('players')" id="tab-btn-players" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white transition whitespace-nowrap"><i class="fa-solid fa-users mr-1.5"></i> Tiến Độ 8 Người Chấm</button>
+                    <button onclick="switchTab('products')" id="tab-btn-products" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition whitespace-nowrap"><i class="fa-solid fa-gift mr-1.5"></i> Danh Sách 31 Sản Phẩm</button>
+                    <button onclick="switchTab('admin')" id="tab-btn-admin" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition whitespace-nowrap"><i class="fa-solid fa-sliders mr-1.5"></i> Quản Trị</button>
                 </div>
 
-                <!-- TAB 1: KẾT QUẢ LIVE -->
+                <!-- TAB 1: KẾT QUẢ NGƯỜI CHẤM -->
                 <div id="tab-content-players" class="p-5 sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <h3 class="font-bold text-slate-800 text-base">Tổng Hợp Đã Bốc</h3>
-                        <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Tải Excel</button>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base">Tổng Hợp Phân Công Người Chấm</h3>
+                            <p class="text-xs text-slate-500">Người chơi bấm quay sẽ nhận trực tiếp đủ chỉ tiêu 11 hoặc 12 sản phẩm.</p>
+                        </div>
+                        <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Xuất Excel (CSV)</button>
                     </div>
                     <div id="players-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
                 </div>
 
-                <!-- TAB 2: 31 SẢN PHẨM -->
+                <!-- TAB 2: DANH SÁCH 31 SẢN PHẨM (MỖI SP 3 DÒNG) -->
                 <div id="tab-content-products" class="hidden p-5 sm:p-6">
-                    <div class="flex gap-2 mb-3">
-                        <button onclick="filterProducts('all')" id="filter-all" class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Tất cả</button>
-                        <button onclick="filterProducts('available')" id="filter-available" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">Còn lại</button>
-                        <button onclick="filterProducts('taken')" id="filter-taken" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">Đã bốc</button>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-800 text-base">Chi Tiết 3 Người Chấm / Sản Phẩm</h3>
                     </div>
                     <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[480px] overflow-y-auto">
                         <table class="w-full text-left border-collapse text-sm">
-                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase sticky top-0 border-b border-slate-200">
-                                <tr><th class="py-2.5 px-3 text-center">STT</th><th class="py-2.5 px-3">Tên SP</th><th class="py-2.5 px-3 text-center">Trạng Thái</th><th class="py-2.5 px-3">Người Bốc</th></tr>
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase sticky top-0 border-b border-slate-200 z-10">
+                                <tr>
+                                    <th class="py-2.5 px-3 w-12 text-center border-r border-slate-100">STT</th>
+                                    <th class="py-2.5 px-3 border-r border-slate-100">Tên Sản Phẩm</th>
+                                    <th class="py-2.5 px-3 w-32 text-center border-r border-slate-100">Lượt Chấm</th>
+                                    <th class="py-2.5 px-3">Người Chấm Được Phân Công</th>
+                                </tr>
                             </thead>
-                            <tbody id="products-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+                            <tbody id="products-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -180,22 +186,25 @@
                 <!-- TAB 3: ADMIN -->
                 <div id="tab-content-admin" class="hidden p-5 sm:p-6">
                     <div id="non-admin-notice" class="hidden mb-4 p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm">
-                        <i class="fa-solid fa-lock mr-1.5 text-amber-500"></i> Cần tài khoản Admin để sửa đổi dữ liệu!
+                        <i class="fa-solid fa-lock mr-1.5 text-amber-500"></i> Hãy đăng nhập tài khoản Admin để cài đặt!
                     </div>
                     <div id="admin-controls-wrapper" class="space-y-6">
                         <div>
-                            <label class="font-bold text-sm block mb-2">1. Nhập danh sách 31 SP (Mỗi dòng 1 tên)</label>
-                            <textarea id="admin-products-textarea" rows="7" class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl font-mono"></textarea>
-                            <div class="mt-2 text-right"><button onclick="saveProductsList()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-save"></i> Cập nhật Sản Phẩm</button></div>
+                            <label class="font-bold text-sm block mb-2">1. Danh sách sản phẩm (Bắt buộc đúng 31 sản phẩm, mỗi dòng 1 SP)</label>
+                            <textarea id="admin-products-textarea" rows="7" class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono"></textarea>
+                            <div class="mt-2 flex justify-end">
+                                <button onclick="saveProductsList()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm"><i class="fa-solid fa-save mr-1"></i> Lưu SP & Tính Lại Phân Công</button>
+                            </div>
                         </div>
                         <div class="pt-4 border-t border-slate-200">
-                            <label class="font-bold text-sm block mb-2">2. Sửa tên 8 người chơi</label>
+                            <label class="font-bold text-sm block mb-2">2. Đổi tên 8 người chấm</label>
                             <div id="admin-users-editor" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
-                            <div class="text-right"><button onclick="saveUsersList()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-user-check"></i> Lưu Tên</button></div>
+                            <div class="flex justify-end">
+                                <button onclick="saveUsersList()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm"><i class="fa-solid fa-user-check mr-1"></i> Lưu Tên</button>
+                            </div>
                         </div>
-                        <div class="pt-4 border-t border-slate-200 flex justify-between items-center">
-                            <span class="text-xs text-rose-600 font-semibold">* Thao tác này sẽ xóa mọi quà đã bốc.</span>
-                            <button onclick="confirmResetData()" class="px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl"><i class="fa-solid fa-rotate-left"></i> RESET TẤT CẢ KẾT QUẢ</button>
+                        <div class="pt-4 border-t border-slate-200 text-right">
+                            <button onclick="confirmResetData()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm"><i class="fa-solid fa-rotate-left mr-1"></i> XÓA KẾT QUẢ VÀ TẠO LẠI BẢNG PHÂN BỔ MỚI</button>
                         </div>
                     </div>
                 </div>
@@ -203,68 +212,113 @@
         </main>
     </div>
 
-    <!-- MODAL TRÚNG THƯỞNG -->
+    <!-- MODAL CHÚC MỪNG -->
     <div id="win-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl">
-            <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-4"><i class="fa-solid fa-trophy"></i></div>
-            <div class="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">Chúc Mừng Bạn</div>
-            <h3 id="win-product-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-3 p-3 bg-indigo-50 rounded-2xl border border-indigo-100 text-indigo-900"></h3>
-            <p id="win-modal-subtext" class="text-sm text-slate-500 mb-6"></p>
-            <button onclick="closeWinModal()" class="w-full py-3.5 bg-indigo-600 text-white font-bold rounded-xl">Đóng</button>
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl">
+            <div class="w-16 h-16 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-3"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div class="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">Xác Nhận Phân Công</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 my-2">Danh Sách Nhận Chấm</h3>
+            <p id="win-modal-subtext" class="text-sm text-slate-500 mb-4"></p>
+            <div id="win-product-name" class="mb-5 border-y border-slate-100 py-3 text-left"></div>
+            <button onclick="closeWinModal()" class="w-full py-3.5 bg-indigo-600 text-white font-bold rounded-xl">Hoàn Tất & Đóng</button>
         </div>
     </div>
 
     <script>
         /* =========================================================================
-           1. CẤU HÌNH FIREBASE TỪ BẠN (Cộng thêm databaseURL tiêu chuẩn)
+           1. CẤU HÌNH FIREBASE THEO YÊU CẦU CỦA USER
            ========================================================================= */
         const firebaseConfig = {
             apiKey: "AIzaSyAQ7VtZV_IE1UNXzzWo7pXF7OIgFJNS010",
             authDomain: "vong-quay-31.firebaseapp.com",
+            databaseURL: "https://vong-quay-31-default-rtdb.asia-southeast1.firebasedatabase.app",
             projectId: "vong-quay-31",
             storageBucket: "vong-quay-31.firebasestorage.app",
             messagingSenderId: "132873531732",
             appId: "1:132873531732:web:bf200c16d3323c9d4158c1",
-            measurementId: "G-Z9ZDFY98RX",
-            // Firebase Realtime DB mặc định luôn dùng link này theo cấu trúc ProjectId
-            databaseURL: "https://vong-quay-31-default-rtdb.firebaseio.com"
+            measurementId: "G-Z9ZDFY98RX"
         };
         
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
-        const dbRef = db.ref('vong_quay_31_data'); // Tạo nhánh lưu trữ
+        const dbRef = db.ref('app_vong_quay_31_v2'); // Sử dụng nhánh mới để tránh xung đột dữ liệu cũ
 
         /* =========================================================================
-           2. LOGIC VÀ UI
+           2. HỆ THỐNG DỮ LIỆU LOGIC (THUẬT TOÁN PHÂN BỔ)
            ========================================================================= */
-        const MAX_TURNS_PER_USER = 4;
-        const WHEEL_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#f43f5e', '#ec4899', '#14b8a6', '#eab308', '#22c55e'];
-        
         let appState = null;
         let currentUser = null;
         let isSpinning = false;
         let currentRotation = 0;
-        let soundEnabled = true;
-        let currentProductFilter = 'all';
+
+        const WHEEL_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#f43f5e', '#ec4899', '#14b8a6', '#eab308', '#22c55e'];
+
+        // Thuật toán chia đều ngẫu nhiên, không trùng lặp sản phẩm cho 1 user
+        function generateValidAllocation(products, users) {
+            let attempts = 0;
+            while (attempts < 3000) {
+                attempts++;
+                let pool = [];
+                // Mỗi sản phẩm xuất hiện 3 lần (3 người chấm)
+                products.forEach(p => { pool.push(p.id, p.id, p.id); });
+                pool.sort(() => Math.random() - 0.5);
+
+                let allocation = {};
+                users.forEach(u => allocation[u.id] = []);
+                let success = true;
+                let poolIndex = 0;
+
+                for (let u of users) {
+                    for (let k = 0; k < u.target; k++) {
+                        let foundIdx = -1;
+                        for (let j = poolIndex; j < pool.length; j++) {
+                            if (!allocation[u.id].includes(pool[j])) {
+                                foundIdx = j; break;
+                            }
+                        }
+                        if (foundIdx === -1) { success = false; break; }
+                        let temp = pool[poolIndex];
+                        pool[poolIndex] = pool[foundIdx];
+                        pool[foundIdx] = temp;
+
+                        allocation[u.id].push(pool[poolIndex]);
+                        poolIndex++;
+                    }
+                    if (!success) break;
+                }
+                if (success) return allocation;
+            }
+            return null; // Quá 3000 lần thử không thành công
+        }
 
         function createDefaultState() {
+            const prods = Array.from({ length: 31 }, (_, i) => ({ id: `prod_${i+1}`, name: `Sản phẩm ${i+1}`, takenBy: [] }));
+            // 5 người đầu chấm 12, 3 người sau chấm 11 (Tổng 12*5 + 11*3 = 93 = 31*3)
+            const users = Array.from({ length: 8 }, (_, i) => ({ 
+                id: `user_${i+1}`, username: `user${i+1}`, password: '123', name: `Người chơi ${i+1}`, 
+                role: 'user', target: i < 5 ? 12 : 11, hasSpun: false 
+            }));
+            
+            const alloc = generateValidAllocation(prods, users);
             return {
-                products: Array.from({ length: 31 }, (_, i) => ({ id: `prod_${i+1}`, name: `Sản phẩm ${i+1}`, takenBy: null, takenByName: null, takenAt: null })),
-                users: Array.from({ length: 8 }, (_, i) => ({ id: `user_${i+1}`, username: `user${i+1}`, password: '123', name: `Người chơi ${i+1}`, role: 'user' })),
+                products: prods,
+                users: users,
+                allocation: alloc,
                 admin: { id: 'admin', username: 'admin', password: '123', name: 'Quản Trị Viên', role: 'admin' }
             };
         }
 
-        // Lắng nghe dữ liệu thay đổi từ Server Realtime
+        // ĐỒNG BỘ DỮ LIỆU REAL-TIME TỪ FIREBASE
         dbRef.on('value', (snapshot) => {
             const data = snapshot.val();
-            if (!data) {
+            if (!data || !data.allocation) {
                 appState = createDefaultState();
-                dbRef.set(appState); // Đẩy dữ liệu mặc định lên server lần đầu
+                dbRef.set(appState);
             } else {
                 appState = data;
                 if(!appState.products) appState.products = [];
                 if(!appState.users) appState.users = [];
+                appState.products.forEach(p => { if(!p.takenBy) p.takenBy = []; });
             }
             
             document.getElementById('loading-screen').style.display = 'none';
@@ -273,19 +327,17 @@
             if (!currentUser) {
                 renderQuickLoginList();
             } else {
+                // Update specific values if user was modified elsewhere
+                if(currentUser.role !== 'admin') {
+                    const freshUser = appState.users.find(u => u.id === currentUser.id);
+                    if (freshUser) currentUser = freshUser;
+                }
                 updateAllUI();
-                if (!isSpinning) resizeAndDrawWheel(); // Chỉ vẽ lại nếu vòng đang không quay
+                if (!isSpinning) resizeAndDrawWheel();
             }
         });
 
         function saveStateToOnline() { dbRef.set(appState); }
-
-        /* Âm thanh */
-        let audioCtx = null;
-        function initAudio() { if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
-        function playTickSound() { if (!soundEnabled || !audioCtx) return; try { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(650, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.04); gain.gain.setValueAtTime(0.15, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.045); } catch(e){} }
-        function playWinSound() { if (!soundEnabled || !audioCtx) return; try { [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const st = audioCtx.currentTime + idx * 0.11; osc.frequency.setValueAtTime(freq, st); gain.gain.setValueAtTime(0.2, st); gain.gain.exponentialRampToValueAtTime(0.001, st + 0.4); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(st); osc.stop(st + 0.42); }); } catch(e){} }
-        function toggleSound() { soundEnabled = !soundEnabled; document.getElementById('btn-sound').innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high mr-1 text-indigo-600"></i> Bật' : '<i class="fa-solid fa-volume-xmark mr-1 text-slate-400"></i> Tắt'; }
         
         function showToast(msg, type = 'info') { const c = document.getElementById('toast-container'), t = document.createElement('div'); const cols = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-slate-800 text-white' }; const ics = { success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' }; t.className = `${cols[type] || cols.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm transform pointer-events-auto`; t.innerHTML = `<i class="fa-solid ${ics[type]}"></i><span>${msg}</span>`; c.appendChild(t); setTimeout(() => { t.classList.add('opacity-0', 'translate-x-4'); setTimeout(() => t.remove(), 300); }, 3000); }
 
@@ -293,26 +345,27 @@
         function renderQuickLoginList() {
             if(!appState || !appState.users) return;
             document.getElementById('quick-login-users').innerHTML = appState.users.map(u => {
-                const w = appState.products.filter(p => p.takenBy === u.id).length, f = w >= MAX_TURNS_PER_USER;
-                return `<button onclick="quickLogin('${u.username}', '${u.password}')" class="p-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl flex items-center justify-between text-left group"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg ${f ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'} font-bold text-xs flex items-center justify-center">${u.username.toUpperCase()}</div><div><div class="text-xs font-bold text-slate-800">${u.name}</div><div class="text-[11px] text-slate-400">TK: ${u.username}</div></div></div><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${f ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white'}">${w}/4</span></button>`;
+                const isFull = u.hasSpun;
+                return `<button onclick="quickLogin('${u.username}', '${u.password}')" class="p-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl flex items-center justify-between text-left group">
+                    <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'} font-bold text-xs flex items-center justify-center">${u.username.toUpperCase()}</div><div><div class="text-xs font-bold text-slate-800">${u.name}</div><div class="text-[11px] text-slate-400">Chỉ tiêu: ${u.target} SP</div></div></div>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white'}">${isFull ? u.target+'/'+u.target : '0/'+u.target}</span></button>`;
             }).join('');
         }
         document.getElementById('login-form').addEventListener('submit', e => { e.preventDefault(); attemptLogin(document.getElementById('login-username').value.trim().toLowerCase(), document.getElementById('login-password').value.trim()); });
         function quickLogin(u, p) { attemptLogin(u.toLowerCase(), p); }
         function attemptLogin(u, p) {
-            if (u === 'admin' && (p === appState.admin.password || p === 'admin123' || p === '123')) { currentUser = appState.admin; enterApp(); showToast('Đăng nhập Admin', 'success'); return; }
+            if (u === 'admin' && (p === appState.admin.password || p === 'admin123' || p === '123')) { currentUser = appState.admin; enterApp(); showToast('Đã đăng nhập Admin', 'success'); return; }
             const f = appState.users.find(x => x.username.toLowerCase() === u && x.password === p);
-            if (f) { currentUser = f; enterApp(); showToast(`Chào, ${f.name}!`, 'success'); } else showToast('Sai TK/MK!', 'error');
+            if (f) { currentUser = f; enterApp(); showToast(`Xin chào, ${f.name}!`, 'success'); } else showToast('Sai tài khoản hoặc mật khẩu!', 'error');
         }
         function enterApp() {
             document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-screen').classList.remove('hidden');
             switchTab(currentUser.role === 'admin' ? 'admin' : 'players');
             updateAllUI(); resizeAndDrawWheel();
         }
-        function logout() { if(isSpinning){ showToast('Đang quay, xin đợi!', 'warning'); return; } currentUser = null; document.getElementById('app-screen').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); renderQuickLoginList(); }
+        function logout() { if(isSpinning){ showToast('Đang quay, vui lòng đợi!', 'warning'); return; } currentUser = null; document.getElementById('app-screen').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('login-username').value = ''; document.getElementById('login-password').value = ''; renderQuickLoginList(); }
 
-        /* Vòng Quay */
-        function getAvailableProducts() { return appState.products.filter(p => !p.takenBy); }
+        /* Vẽ Vòng Quay */
         function resizeAndDrawWheel() {
             const cv = document.getElementById('wheel-canvas'); if (!cv) return;
             const sz = cv.parentElement.clientWidth || 340, dpr = window.devicePixelRatio || 1;
@@ -320,116 +373,170 @@
             const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); drawWheel(ctx, sz, sz);
         }
         function drawWheel(ctx, w, h) {
-            const cx = w/2, cy = h/2, r = Math.min(cx, cy) - 8, av = getAvailableProducts(), c = av.length;
+            const cx = w/2, cy = h/2, r = Math.min(cx, cy) - 8, c = 31;
             ctx.clearRect(0,0,w,h); ctx.beginPath(); ctx.arc(cx,cy,r+5,0,Math.PI*2); ctx.fillStyle = '#1e293b'; ctx.fill();
-            if(c === 0) { ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle = '#e2e8f0'; ctx.fill(); ctx.fillStyle = '#475569'; ctx.font = 'bold 16px Inter'; ctx.textAlign = 'center'; ctx.fillText('ĐÃ HẾT QUÀ!', cx, cy-10); return; }
             const arc = (Math.PI*2)/c;
             for(let i=0; i<c; i++){
                 const sa = currentRotation + i*arc, ea = sa + arc;
                 ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,sa,ea); ctx.closePath();
                 ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length]; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
                 ctx.save(); ctx.translate(cx,cy); ctx.rotate(sa+arc/2); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
-                ctx.font = `bold ${c > 24 ? 10 : 12}px Inter`; let txt = av[i].name; if(txt.length > 18) txt = txt.substring(0,16)+'..';
-                ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 3; ctx.fillText(txt, r-14, 0); ctx.restore();
+                ctx.font = `bold 10px Inter`; ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 3; ctx.fillText(appState.products[i].name.substring(0,16), r-14, 0); ctx.restore();
             }
-            for (let i=0; i<Math.max(12, c); i++) { const ang = (i*Math.PI*2)/Math.max(12,c) + currentRotation, dx = cx + Math.cos(ang)*(r+2.5), dy = cy + Math.sin(ang)*(r+2.5); ctx.beginPath(); ctx.arc(dx,dy,2,0,Math.PI*2); ctx.fillStyle = i%2===0 ? '#fde047' : '#fff'; ctx.fill(); }
+            for (let i=0; i<20; i++) { const ang = (i*Math.PI*2)/20 + currentRotation, dx = cx + Math.cos(ang)*(r+2.5), dy = cy + Math.sin(ang)*(r+2.5); ctx.beginPath(); ctx.arc(dx,dy,2,0,Math.PI*2); ctx.fillStyle = i%2===0 ? '#fde047' : '#fff'; ctx.fill(); }
         }
 
+        /* Logic Quay */
         function startSpin() {
-            if (isSpinning || !currentUser || currentUser.role === 'admin') return;
-            const av = getAvailableProducts(); if(av.length === 0) return showToast('Hết quà!', 'warning');
-            if(appState.products.filter(p => p.takenBy === currentUser.id).length >= MAX_TURNS_PER_USER) return showToast('Đã bốc đủ 4 lượt!', 'info');
-            isSpinning = true; updateSpinButtonsState(); initAudio();
-            const wi = Math.floor(Math.random() * av.length), wp = av[wi], c = av.length, arc = (Math.PI*2)/c, pa = -Math.PI/2, ro = (Math.random()-0.5)*(arc*0.6), tsc = wi*arc + arc/2 + ro;
-            let tr = pa - tsc; while(tr < currentRotation + (6+Math.floor(Math.random()*3))*Math.PI*2) tr += Math.PI*2;
-            const sr = currentRotation, td = tr - sr, st = performance.now(); let lti = -1;
+            if (isSpinning || !currentUser || currentUser.role === 'admin' || currentUser.hasSpun) return;
+            if (!appState.allocation || !appState.allocation[currentUser.id]) return showToast('Lỗi phân bổ! Yêu cầu Admin đặt lại kết quả.', 'error');
+            
+            isSpinning = true; updateSpinButtonsState();
+            
+            const duration = 3000, startRot = currentRotation, targetRot = currentRotation + Math.PI*2*10;
+            const startTime = performance.now();
             function anim(now) {
-                const p = Math.min((now - st) / 4500, 1), eo = 1 - Math.pow(1-p, 4); currentRotation = sr + td * eo;
-                const na = (((pa - currentRotation) % (Math.PI*2)) + Math.PI*2) % (Math.PI*2), cs = Math.floor(na/arc); if(cs !== lti) { playTickSound(); lti = cs; }
-                resizeAndDrawWheel(); if (p < 1) requestAnimationFrame(anim); else { isSpinning = false; handleWin(wp); }
+                const p = Math.min((now - startTime) / duration, 1), eo = 1 - Math.pow(1-p, 4);
+                currentRotation = startRot + (targetRot - startRot) * eo;
+                resizeAndDrawWheel();
+                if (p < 1) requestAnimationFrame(anim); else { isSpinning = false; handleWin(); }
             }
             requestAnimationFrame(anim);
         }
 
-        function handleWin(product) {
-            const pr = appState.products.find(p => p.id === product.id);
-            if (pr) { pr.takenBy = currentUser.id; pr.takenByName = currentUser.name; pr.takenAt = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}); }
-            saveStateToOnline(); playWinSound(); confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-            document.getElementById('win-product-name').textContent = product.name;
-            document.getElementById('win-modal-subtext').textContent = `Món quà này đã được cập nhật Online cho mọi người!`;
+        function handleWin() {
+            const userInState = appState.users.find(u => u.id === currentUser.id);
+            if(userInState) userInState.hasSpun = true;
+            
+            const myPicks = appState.allocation[currentUser.id];
+            myPicks.forEach(pid => {
+                const prod = appState.products.find(x => x.id === pid);
+                if(prod) prod.takenBy.push({ id: currentUser.id, name: currentUser.name, time: new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}) });
+            });
+            saveStateToOnline();
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            
+            // Render Modal
+            const listHtml = myPicks.map(pid => {
+                const p = appState.products.find(x => x.id === pid);
+                return `<div class="p-2.5 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-bold text-indigo-900 shadow-sm">${p.name}</div>`;
+            }).join('');
+            
+            document.getElementById('win-product-name').innerHTML = `<div class="grid grid-cols-2 gap-2 max-h-[45vh] overflow-y-auto px-1">${listHtml}</div>`;
+            document.getElementById('win-modal-subtext').textContent = `Tuyệt vời! Hệ thống đã chọn ngẫu nhiên đủ ${myPicks.length} sản phẩm theo chỉ tiêu của bạn.`;
             document.getElementById('win-modal').classList.remove('hidden');
         }
         function closeWinModal() { document.getElementById('win-modal').classList.add('hidden'); }
 
-        /* UI */
+        /* Cập nhật Giao Diện */
         function updateAllUI() {
-            if(!currentUser) return; const av = getAvailableProducts(), tc = appState.products.length - av.length;
-            document.getElementById('header-stats-text').textContent = `Còn lại: ${av.length}/${appState.products.length}`;
+            if(!currentUser) return;
+            const totalPicked = appState.users.filter(u=>u.hasSpun).length;
+            document.getElementById('header-stats-text').textContent = `Đã quay: ${totalPicked}/8 người`;
+            
             const ava = document.getElementById('current-user-avatar'), nm = document.getElementById('current-user-name'), tu = document.getElementById('current-user-turns');
             nm.textContent = currentUser.name;
             if(currentUser.role === 'admin') { ava.textContent = 'AD'; ava.className = 'w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs font-bold'; tu.textContent = 'Quản trị'; tu.className = 'text-[11px] font-semibold text-amber-600'; } 
-            else { ava.textContent = currentUser.username.toUpperCase(); ava.className = 'w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold'; tu.textContent = `Đã bốc: ${appState.products.filter(p=>p.takenBy===currentUser.id).length}/4`; tu.className = 'text-[11px] font-semibold text-indigo-600'; }
-            updateSpinButtonsState(); renderMyWonItems(); renderPlayersSummary(); renderProductsTable(); renderAdminPanel();
+            else { ava.textContent = currentUser.username.toUpperCase(); ava.className = 'w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold'; tu.textContent = currentUser.hasSpun ? `Đã hoàn thành ${currentUser.target}/${currentUser.target}` : `Chưa quay`; tu.className = 'text-[11px] font-semibold text-indigo-600'; }
+            
+            updateSpinButtonsState(); renderPlayersSummary(); renderProductsTable(); renderAdminPanel();
         }
 
         function updateSpinButtonsState() {
-            const mb = document.getElementById('main-spin-btn'), mbt = document.getElementById('main-spin-btn-text'), cb = document.getElementById('center-spin-btn'), sb = document.getElementById('turn-status-box'), av = getAvailableProducts();
-            if(isSpinning){ mb.disabled=true; cb.disabled=true; mbt.textContent='ĐANG QUAY...'; return; }
-            if(currentUser.role==='admin'){ mb.disabled=true; cb.disabled=true; mbt.textContent='ADMIN CHỈ XEM'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs text-center'; sb.innerHTML='Admin không tham gia.'; return; }
-            const tl = 4 - appState.products.filter(p=>p.takenBy===currentUser.id).length;
-            if(av.length===0){ mb.disabled=true; cb.disabled=true; mbt.textContent='HẾT QUÀ'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs text-center'; sb.innerHTML='Đã bốc hết!'; return; }
-            if(tl<=0){ mb.disabled=true; cb.disabled=true; mbt.textContent='ĐÃ ĐỦ LƯỢT'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center'; sb.innerHTML='Bạn đã bốc xong!'; return; }
-            mb.disabled=false; cb.disabled=false; mbt.textContent=`QUAY NGAY (CÒN ${tl})`; sb.className='w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-900 text-xs text-center'; sb.innerHTML=`Bạn còn <strong>${tl}/4</strong> lượt quay.`;
-        }
-
-        function renderMyWonItems() {
-            if(currentUser.role === 'admin') { document.getElementById('my-won-items-box').classList.add('hidden'); return; } document.getElementById('my-won-items-box').classList.remove('hidden');
-            const mi = appState.products.filter(p=>p.takenBy===currentUser.id); let h = '';
-            for(let i=0;i<4;i++){ h += mi[i] ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">${i+1}</span><span class="text-xs font-bold text-emerald-900 truncate">${mi[i].name}</span></div>` : `<div class="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 text-[11px] font-bold flex items-center justify-center">${i+1}</span><span class="text-xs italic text-slate-400">Trống</span></div>`; }
-            document.getElementById('my-won-items-list').innerHTML = h;
+            const mb = document.getElementById('main-spin-btn'), mbt = document.getElementById('main-spin-btn-text'), sb = document.getElementById('turn-status-box');
+            if(isSpinning){ mb.disabled=true; mbt.textContent='ĐANG QUAY...'; return; }
+            if(currentUser.role==='admin'){ mb.disabled=true; mbt.textContent='ADMIN KHÔNG QUAY'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-amber-800'; sb.innerHTML='Chế độ Admin.'; return; }
+            
+            if(currentUser.hasSpun){ mb.disabled=true; mbt.textContent='ĐÃ NHẬN ĐỦ SẢN PHẨM'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-800'; sb.innerHTML=`Bạn đã hoàn thành nhận đủ <strong>${currentUser.target}</strong> sản phẩm.`; return; }
+            mb.disabled=false; mbt.textContent=`BẤM QUAY ĐỂ NHẬN ${currentUser.target} SẢN PHẨM`; sb.className='w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center text-xs text-indigo-900'; sb.innerHTML=`Chỉ tiêu của bạn là <strong>${currentUser.target} sản phẩm</strong>.`;
         }
 
         function renderPlayersSummary() {
             document.getElementById('players-summary-grid').innerHTML = appState.users.map(u => {
-                const it = appState.products.filter(p => p.takenBy === u.id), im = currentUser && currentUser.id === u.id, ic = it.length >= 4; let sh = '';
-                for(let i=0;i<4;i++) sh += it[i] ? `<div class="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-indigo-50 text-indigo-950 font-medium"><span class="truncate"><strong class="text-indigo-600 mr-1">#${i+1}</strong> ${it[i].name}</span><span class="text-[10px] text-slate-400">${it[i].takenAt||''}</span></div>` : `<div class="text-xs py-1 px-2.5 rounded-lg bg-slate-50 text-slate-400">#${i+1} — Trống</div>`;
-                return `<div class="p-4 rounded-2xl border ${im ? 'border-indigo-400 ring-2 ring-indigo-100 bg-white' : 'border-slate-200 bg-white'}"><div class="flex justify-between mb-2.5"><div class="flex gap-2"><span class="w-7 h-7 rounded-lg ${ic?'bg-emerald-600':'bg-slate-800'} text-white text-xs font-bold flex items-center justify-center">${u.username.toUpperCase()}</span><div><div class="font-bold text-sm">${u.name} ${im?'<span class="text-[10px] bg-indigo-600 text-white px-1 rounded ml-1">Bạn</span>':''}</div><div class="text-[11px] text-slate-400">${u.username}</div></div></div><span class="text-xs font-bold px-2 py-1 rounded-full ${ic?'bg-emerald-100 text-emerald-700':'bg-indigo-50 text-indigo-700'}">${it.length}/4</span></div><div class="space-y-1.5">${sh}</div></div>`;
+                const im = currentUser && currentUser.id === u.id;
+                let itemsHtml = '';
+                if(u.hasSpun) {
+                    const picks = appState.allocation[u.id] || [];
+                    picks.forEach(pid => { const p = appState.products.find(x => x.id === pid); itemsHtml += `<div class="text-[11px] py-1 px-2 bg-indigo-50/80 text-indigo-950 rounded truncate" title="${p.name}">${p.name}</div>`; });
+                } else {
+                    itemsHtml = `<div class="text-xs text-slate-400 italic py-2 col-span-2">Chưa tiến hành quay bốc thăm</div>`;
+                }
+                
+                return `<div class="p-4 rounded-2xl border ${im ? 'border-indigo-400 ring-2 ring-indigo-100 bg-white' : 'border-slate-200 bg-white'}"><div class="flex justify-between mb-3"><div class="flex gap-2"><span class="w-7 h-7 rounded-lg ${u.hasSpun?'bg-emerald-600':'bg-slate-800'} text-white text-xs font-bold flex items-center justify-center">${u.username.toUpperCase()}</span><div><div class="font-bold text-sm">${u.name} ${im?'<span class="text-[10px] bg-indigo-600 text-white px-1 rounded ml-1">Bạn</span>':''}</div><div class="text-[11px] text-slate-400">Chỉ tiêu: ${u.target}</div></div></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${u.hasSpun?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}">${u.hasSpun?u.target:0}/${u.target}</span></div><div class="grid grid-cols-2 gap-1.5">${itemsHtml}</div></div>`;
             }).join('');
         }
 
-        function filterProducts(t) { currentProductFilter = t; ['all','available','taken'].forEach(x => { document.getElementById(`filter-${x}`).className = x===t ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600'; }); renderProductsTable(); }
+        // BIỂU THỐNG KÊ MỖI SP 3 DÒNG
         function renderProductsTable() {
-            const f = appState.products.map((p,i)=>({...p, index:i+1})).filter(p => currentProductFilter==='available' ? !p.takenBy : currentProductFilter==='taken' ? p.takenBy : true);
-            document.getElementById('products-table-body').innerHTML = f.length === 0 ? `<tr><td colspan="4" class="py-4 text-center text-slate-400 text-sm">Trống</td></tr>` : f.map(p => { const t = !!p.takenBy; return `<tr class="${t?'bg-slate-50/70':'hover:bg-indigo-50'} border-b border-slate-100"><td class="py-2.5 px-3 text-center font-semibold text-slate-500">${p.index}</td><td class="py-2.5 px-3 font-semibold ${t?'text-slate-400 line-through':'text-slate-800'}">${p.name}</td><td class="py-2.5 px-3 text-center">${t?'<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">Đã bốc</span>':'<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Còn lại</span>'}</td><td class="py-2.5 px-3 text-xs font-semibold ${t?'text-indigo-700':'text-slate-400'}">${t?`${p.takenByName}`:'—'}</td></tr>`; }).join('');
+            let html = '';
+            appState.products.forEach((p, idx) => {
+                for(let i=0; i<3; i++) {
+                    let taker = p.takenBy[i];
+                    let isLast = i === 2;
+                    html += `
+                    <tr class="border-b ${isLast ? 'border-slate-200 bg-slate-50/30' : 'border-slate-100 hover:bg-indigo-50/40'}">
+                        ${i===0 ? `<td rowspan="3" class="py-2 px-3 text-center font-bold text-slate-500 border-r border-slate-100 align-middle">${idx+1}</td><td rowspan="3" class="py-2 px-3 font-semibold text-slate-800 border-r border-slate-100 align-middle">${p.name}</td>` : ''}
+                        <td class="py-2 px-3 text-center text-slate-500 border-r border-slate-100">Người ${i+1}</td>
+                        <td class="py-2 px-3 text-xs font-semibold ${taker ? 'text-indigo-700' : 'text-slate-400'}">
+                            ${taker ? `<i class="fa-solid fa-check text-emerald-600 mr-1"></i> ${taker.name} <span class="font-normal text-slate-400">(${taker.time})</span>` : '—'}
+                        </td>
+                    </tr>`;
+                }
+            });
+            document.getElementById('products-table-body').innerHTML = html;
         }
 
-        function switchTab(t) { ['players','products','admin'].forEach(x => { document.getElementById(`tab-btn-${x}`).className = `tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 whitespace-nowrap ${x===t ? 'font-bold border-indigo-600 text-indigo-600 bg-white' : 'border-transparent text-slate-500 hover:text-slate-700'}`; document.getElementById(`tab-content-${x}`).classList.toggle('hidden', x!==t); }); }
+        function switchTab(t) { ['players','products','admin'].forEach(x => { document.getElementById(`tab-btn-${x}`).className = `tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 transition whitespace-nowrap ${x===t ? 'font-bold border-indigo-600 text-indigo-600 bg-white' : 'border-transparent text-slate-500 hover:text-slate-700'}`; document.getElementById(`tab-content-${x}`).classList.toggle('hidden', x!==t); }); }
         
         function renderAdminPanel() {
             const i = currentUser && currentUser.role === 'admin'; document.getElementById('non-admin-notice').classList.toggle('hidden', i); document.getElementById('admin-controls-wrapper').classList.toggle('opacity-50', !i); document.getElementById('admin-controls-wrapper').classList.toggle('pointer-events-none', !i);
             document.getElementById('admin-products-textarea').value = appState.products.map(p=>p.name).join('\n');
-            document.getElementById('admin-users-editor').innerHTML = appState.users.map((u,x)=>`<div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200"><span class="text-xs font-bold text-slate-500 w-14">${u.username}:</span><input type="text" id="edit-user-${x}" value="${u.name}" class="w-full px-2 py-1 text-xs font-semibold border rounded-lg"></div>`).join('');
+            document.getElementById('admin-users-editor').innerHTML = appState.users.map((u,x)=>`<div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200"><span class="text-xs font-bold text-slate-500 w-14">${u.username}:</span><input type="text" id="edit-user-${x}" value="${u.name}" class="w-full px-2 py-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg"></div>`).join('');
         }
-        function saveProductsList() { if(currentUser.role!=='admin') return; const l = document.getElementById('admin-products-textarea').value.split('\n').map(s=>s.trim()).filter(Boolean); if(l.length===0) return showToast('DS trống!', 'error'); appState.products = l.map((n,i)=>({ id:`prod_${i+1}_${Date.now()}`, name:n, takenBy:null, takenByName:null, takenAt:null })); saveStateToOnline(); showToast('Đã lưu Online!', 'success'); }
-        function saveUsersList() { if(currentUser.role!=='admin') return; appState.users.forEach((u,i)=>{ const v = document.getElementById(`edit-user-${i}`).value.trim(); if(v) { u.name = v; appState.products.forEach(p=>{if(p.takenBy===u.id) p.takenByName=v;}); }}); saveStateToOnline(); showToast('Đã lưu Online!', 'success'); }
-        function confirmResetData() { if(!confirm('Xác nhận đặt lại toàn bộ kết quả bốc thăm của tất cả 8 người?')) return; appState.products.forEach(p=>{p.takenBy=null; p.takenByName=null; p.takenAt=null;}); currentRotation=0; saveStateToOnline(); showToast('Đã reset!', 'success'); }
+        function saveProductsList() {
+            if(currentUser.role!=='admin') return; 
+            const l = document.getElementById('admin-products-textarea').value.split('\n').map(s=>s.trim()).filter(Boolean); 
+            if(l.length !== 31) return showToast(`BẮT BUỘC nhập đúng 31 sản phẩm (hiện có ${l.length})`, 'error');
+            
+            appState.products = l.map((n,i)=>({ id:`prod_${i+1}_${Date.now()}`, name:n, takenBy:[] })); 
+            appState.users.forEach(u => u.hasSpun = false);
+            
+            const alloc = generateValidAllocation(appState.products, appState.users);
+            if(!alloc) return showToast('Lỗi khi chia ngẫu nhiên! Thử lại', 'error');
+            appState.allocation = alloc;
+            
+            saveStateToOnline(); showToast('Đã lưu & Đặt lại phân công!', 'success');
+        }
+        function saveUsersList() {
+            if(currentUser.role!=='admin') return; 
+            appState.users.forEach((u,i)=>{ const v = document.getElementById(`edit-user-${i}`).value.trim(); if(v) { u.name = v; appState.products.forEach(p=>{ p.takenBy.forEach(t=>{ if(t.id===u.id) t.name=v; }) }); }}); 
+            saveStateToOnline(); showToast('Đã lưu tên người chấm!', 'success');
+        }
+        function confirmResetData() {
+            if(!confirm('Xóa kết quả của TẤT CẢ 8 người và Xáo trộn ngẫu nhiên phân công lại từ đầu?')) return;
+            appState.products.forEach(p=>{ p.takenBy=[]; }); 
+            appState.users.forEach(u=>{ u.hasSpun=false; }); 
+            const alloc = generateValidAllocation(appState.products, appState.users);
+            if(!alloc) return showToast('Lỗi xáo trộn!', 'error');
+            appState.allocation = alloc;
+            saveStateToOnline(); showToast('Đã tạo bảng phân bổ mới!', 'success');
+        }
 
-        /* Xuất CSV */
+        /* Xuất CSV (Mỗi SP 3 dòng) */
         function exportCSV() {
-            let c = '\uFEFFTên Sản Phẩm (1 - 31),Tên Người Bốc Tương Ứng\n';
-            appState.products.forEach(p => { c += `"${p.name.replace(/"/g,'""')}","${p.takenByName?p.takenByName.replace(/"/g,'""'):''}"\n`; });
-            const u = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})), a = document.createElement('a'); a.href = u; a.download = `thong-ke-${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(u);
+            let c = '\uFEFFSTT,Tên Sản Phẩm,Lượt Chấm,Người Chấm\n';
+            appState.products.forEach((p, i) => {
+                for(let k=0; k<3; k++){
+                    let u = p.takenBy[k] ? p.takenBy[k].name : '';
+                    let stt = k === 0 ? (i+1) : '';
+                    let name = k === 0 ? p.name.replace(/"/g,'""') : '';
+                    c += `"${stt}","${name}","Người ${k+1}","${u.replace(/"/g,'""')}"\n`;
+                }
+            });
+            const u = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})), a = document.createElement('a'); a.href = u; a.download = `ket-qua-cham-${new Date().getTime()}.csv`; a.click(); URL.revokeObjectURL(u);
         }
 
         window.addEventListener('resize', () => { if(currentUser && !isSpinning) resizeAndDrawWheel(); });
     </script>
 </body>
 </html>
-```
-
-### Các thay đổi bạn cần biết:
-1.  Tôi đã thêm thuộc tính `databaseURL: "https://vong-quay-31-default-rtdb.firebaseio.com"` vào phần cài đặt. Firebase Realtime Database mặc định bắt buộc phải có thuộc tính này.
-2.  Bây giờ, nếu bạn gửi link GitHub cho người khác, khi người số 1 quay, trên điện thoại của người số 2 sẽ tự động cập nhật giảm số lượng phần quà và ô đó tự động biến mất theo (Real-time Sync).
-3.  Khi mới vào trang sẽ có màn hình chờ một chút xíu (**Đang kết nối dữ liệu Online**) để lấy trạng thái mới nhất từ Firebase về rồi mới cho người dùng hiện khung đăng nhập.
-
-Bạn hãy copy đoạn mã trên lưu đè vào file `index.html` rồi tải lên lại GitHub. Vòng quay của bạn giờ đã chính thức trở thành 1 App Online!
