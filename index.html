@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Phân Công Chấm Sản Phẩm (27 SP)</title>
+    <title>Hệ Thống Phân Công Chấm Sản Phẩm (27 SP - 3 Người)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font & Icons -->
@@ -51,7 +51,7 @@
                         <i class="fa-solid fa-clipboard-check"></i>
                     </div>
                     <h1 class="text-2xl font-extrabold text-slate-900">Phân Công Chấm SP</h1>
-                    <p class="text-sm text-slate-500 mt-1">Hệ thống phân chia ngẫu nhiên 3 người chấm/SP (27 SP bốc thăm).</p>
+                    <p class="text-sm text-slate-500 mt-1">Chia ngẫu nhiên 27 SP cho 3 giám khảo (mỗi người 9 SP).</p>
                 </div>
 
                 <!-- Cảnh báo nếu mất kết nối Firebase -->
@@ -98,8 +98,8 @@
                             </div>
                         </div>
                     </button>
-                    <!-- Danh sách 8 người chơi -->
-                    <div id="quick-login-users" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+                    <!-- Danh sách 3 giám khảo -->
+                    <div id="quick-login-users" class="grid grid-cols-1 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
                 </div>
             </div>
         </div>
@@ -139,7 +139,7 @@
             <!-- CỘT TRÁI: VÒNG QUAY -->
             <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col items-center relative">
                 <div class="w-full flex items-center justify-between mb-4">
-                    <h2 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-bullseye text-indigo-600"></i> Bốc Thăm (Nhận 1 Lần)</h2>
+                    <h2 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-bullseye text-indigo-600"></i> Bốc Thăm (Nhận 9 SP)</h2>
                     <span class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">27 SP (Bỏ 05, 22, 26, 29)</span>
                 </div>
                 
@@ -151,14 +151,14 @@
                 <div id="turn-status-box" class="w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center text-xs text-indigo-900"></div>
                 
                 <button id="main-spin-btn" onclick="startSpin()" class="btn-spin-pulse w-full mt-4 py-4 px-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base rounded-xl shadow-lg disabled:opacity-50 transition flex items-center justify-center gap-2 disabled:cursor-not-allowed">
-                    <i class="fa-solid fa-play"></i><span id="main-spin-btn-text">QUAY ĐỂ NHẬN SẢN PHẨM</span>
+                    <i class="fa-solid fa-play"></i><span id="main-spin-btn-text">QUAY ĐỂ NHẬN 9 SẢN PHẨM</span>
                 </button>
             </div>
 
             <!-- CỘT PHẢI: TABS -->
             <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
                 <div class="flex border-b border-slate-200 bg-slate-50/70 px-2 pt-2 gap-1 overflow-x-auto">
-                    <button onclick="switchTab('players')" id="tab-btn-players" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white transition whitespace-nowrap"><i class="fa-solid fa-users mr-1.5"></i> Tiến Độ 8 Giám Khảo</button>
+                    <button onclick="switchTab('players')" id="tab-btn-players" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white transition whitespace-nowrap"><i class="fa-solid fa-users mr-1.5"></i> Tiến Độ 3 Giám Khảo</button>
                     <button onclick="switchTab('products')" id="tab-btn-products" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition whitespace-nowrap"><i class="fa-solid fa-gift mr-1.5"></i> Danh Sách 27 Sản Phẩm</button>
                     <button onclick="switchTab('admin')" id="tab-btn-admin" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition whitespace-nowrap"><i class="fa-solid fa-sliders mr-1.5"></i> Quản Trị</button>
                 </div>
@@ -168,28 +168,27 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <div>
                             <h3 class="font-bold text-slate-800 text-base">Tổng Hợp Phân Công Giám Khảo</h3>
-                            <p class="text-xs text-slate-500">1 giám khảo chấm 11 sản phẩm và 7 giám khảo chấm 10 sản phẩm (Đã loại SP 05, 22, 26, 29).</p>
+                            <p class="text-xs text-slate-500">3 giám khảo, mỗi người bốc ngẫu nhiên 9 sản phẩm không trùng nhau (Đã loại SP 05, 22, 26, 29).</p>
                         </div>
                         <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Xuất Excel (CSV)</button>
                     </div>
-                    <div id="players-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                    <div id="players-summary-grid" class="grid grid-cols-1 gap-3.5"></div>
                 </div>
 
-                <!-- TAB 2: DANH SÁCH 27 SẢN PHẨM (MỖI SP 3 DÒNG) -->
+                <!-- TAB 2: DANH SÁCH 27 SẢN PHẨM -->
                 <div id="tab-content-products" class="hidden p-5 sm:p-6">
                     <div class="flex justify-between items-center mb-4">
                         <div>
-                            <h3 class="font-bold text-slate-800 text-base">Chi Tiết 3 Giám Khảo / Sản Phẩm</h3>
-                            <p class="text-xs text-slate-500">Hiển thị 27 sản phẩm tham gia bốc thăm (đã loại bỏ SP 05, 22, 26, 29).</p>
+                            <h3 class="font-bold text-slate-800 text-base">Chi Tiết Phân Công 27 Sản Phẩm</h3>
+                            <p class="text-xs text-slate-500">Mỗi sản phẩm được phân công ngẫu nhiên cho 1 giám khảo (đã loại bỏ SP 05, 22, 26, 29).</p>
                         </div>
                     </div>
                     <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[480px] overflow-y-auto">
                         <table class="w-full text-left border-collapse text-sm">
                             <thead class="bg-slate-50 text-slate-600 text-xs uppercase sticky top-0 border-b border-slate-200 z-10">
                                 <tr>
-                                    <th class="py-2.5 px-3 w-12 text-center border-r border-slate-100">STT</th>
+                                    <th class="py-2.5 px-3 w-14 text-center border-r border-slate-100">STT</th>
                                     <th class="py-2.5 px-3 border-r border-slate-100">Tên Sản Phẩm</th>
-                                    <th class="py-2.5 px-3 w-32 text-center border-r border-slate-100">Lượt Chấm</th>
                                     <th class="py-2.5 px-3">Giám Khảo Được Phân Công</th>
                                 </tr>
                             </thead>
@@ -212,8 +211,8 @@
                             </div>
                         </div>
                         <div class="pt-4 border-t border-slate-200">
-                            <label class="font-bold text-sm block mb-2">2. Đổi tên 8 giám khảo</label>
-                            <div id="admin-users-editor" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+                            <label class="font-bold text-sm block mb-2">2. Đổi tên 3 giám khảo</label>
+                            <div id="admin-users-editor" class="grid grid-cols-1 gap-2.5 mb-3"></div>
                             <div class="flex justify-end">
                                 <button onclick="saveUsersList()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm"><i class="fa-solid fa-user-check mr-1"></i> Lưu Tên</button>
                             </div>
@@ -232,7 +231,7 @@
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl">
             <div class="w-16 h-16 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-3"><i class="fa-solid fa-clipboard-list"></i></div>
             <div class="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">Xác Nhận Phân Công</div>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 my-2">Danh Sách Nhận Chấm</h3>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 my-2">Danh Sách 9 Sản Phẩm Nhận Chấm</h3>
             <p id="win-modal-subtext" class="text-sm text-slate-500 mb-4"></p>
             <div id="win-product-name" class="mb-5 border-y border-slate-100 py-3 text-left"></div>
             <button onclick="closeWinModal()" class="w-full py-3.5 bg-indigo-600 text-white font-bold rounded-xl">Hoàn Tất & Đóng</button>
@@ -256,11 +255,11 @@
         
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
-        // Đổi nhánh lưu trữ sang bản 27 sản phẩm để không đè lên dữ liệu cũ
-        const dbRef = db.ref('app_vong_quay_27_sp_v1');
+        // Nhánh riêng cho phiên bản 27 sản phẩm - 3 giám khảo (mỗi người 9 SP)
+        const dbRef = db.ref('app_vong_quay_27_sp_3nguoi_v1');
 
         /* =========================================================================
-           2. HỆ THỐNG DỮ LIỆU LOGIC (27 SẢN PHẨM - 8 GIÁM KHẢO: 1x11 + 7x10)
+           2. HỆ THỐNG DỮ LIỆU LOGIC (27 SẢN PHẨM - 3 GIÁM KHẢO x 9 SẢN PHẨM)
            ========================================================================= */
         let appState = null;
         let currentUser = null;
@@ -271,39 +270,20 @@
         const WHEEL_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#f43f5e', '#ec4899', '#14b8a6', '#eab308', '#22c55e'];
 
         function generateValidAllocation(products, users) {
-            let attempts = 0;
-            while (attempts < 3000) {
-                attempts++;
-                let pool = [];
-                products.forEach(p => { pool.push(p.id, p.id, p.id); });
-                pool.sort(() => Math.random() - 0.5);
-
-                let allocation = {};
-                users.forEach(u => allocation[u.id] = []);
-                let success = true;
-                let poolIndex = 0;
-
-                for (let u of users) {
-                    for (let k = 0; k < u.target; k++) {
-                        let foundIdx = -1;
-                        for (let j = poolIndex; j < pool.length; j++) {
-                            if (!allocation[u.id].includes(pool[j])) {
-                                foundIdx = j; break;
-                            }
-                        }
-                        if (foundIdx === -1) { success = false; break; }
-                        let temp = pool[poolIndex];
-                        pool[poolIndex] = pool[foundIdx];
-                        pool[foundIdx] = temp;
-
-                        allocation[u.id].push(pool[poolIndex]);
-                        poolIndex++;
-                    }
-                    if (!success) break;
-                }
-                if (success) return allocation;
+            // Xáo trộn ngẫu nhiên 27 sản phẩm và chia đều cho 3 giám khảo (mỗi người 9 SP)
+            let pool = products.map(p => p.id);
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
             }
-            return null;
+
+            let allocation = {};
+            let idx = 0;
+            for (let u of users) {
+                allocation[u.id] = pool.slice(idx, idx + u.target);
+                idx += u.target;
+            }
+            return allocation;
         }
 
         function createDefaultState() {
@@ -321,15 +301,14 @@
                 }
             }
 
-            // 8 giám khảo: 1 người chấm 11 sản phẩm (user1) và 7 người chấm 10 sản phẩm (user2 -> user8)
-            // Tổng = 11 + 7*10 = 81 lượt (khớp 27 sản phẩm x 3 lượt)
-            const users = Array.from({ length: 8 }, (_, i) => ({ 
+            // 3 giám khảo, mỗi người bốc 9 sản phẩm (3 x 9 = 27 sản phẩm)
+            const users = Array.from({ length: 3 }, (_, i) => ({ 
                 id: `user_${i+1}`, 
                 username: `user${i+1}`, 
                 password: '123', 
                 name: `Giám khảo ${i+1}`, 
                 role: 'user', 
-                target: i === 0 ? 11 : 10, 
+                target: 9, 
                 hasSpun: false 
             }));
             
@@ -375,14 +354,12 @@
             }
         }
 
-        // Lắng nghe trạng thái kết nối thực tế từ Firebase
         db.ref('.info/connected').on('value', (snap) => {
             if (snap.val() === true) {
                 updateConnectionBadge(true);
             }
         });
 
-        // Lắng nghe dữ liệu chính + Bắt lỗi nếu bị chặn Rules
         dbRef.on('value', (snapshot) => {
             updateConnectionBadge(true);
             const data = snapshot.val();
@@ -406,7 +383,6 @@
             bootUI();
         });
 
-        // Cơ chế chống treo màn hình chờ sau 5 giây nếu mạng chặn Firebase
         setTimeout(() => {
             if (document.getElementById('loading-screen').style.display !== 'none') {
                 if (!appState) appState = createDefaultState();
@@ -441,9 +417,9 @@
             if (!appState || !appState.users) return;
             document.getElementById('quick-login-users').innerHTML = appState.users.map(u => {
                 const isFull = u.hasSpun;
-                return `<button onclick="quickLogin('${u.username}', '${u.password}')" class="p-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl flex items-center justify-between text-left group">
-                    <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'} font-bold text-xs flex items-center justify-center">${u.username.toUpperCase()}</div><div><div class="text-xs font-bold text-slate-800">${u.name}</div><div class="text-[11px] text-slate-400">Chỉ tiêu: ${u.target} SP</div></div></div>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white'}">${isFull ? u.target+'/'+u.target : '0/'+u.target}</span></button>`;
+                return `<button onclick="quickLogin('${u.username}', '${u.password}')" class="p-3 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl flex items-center justify-between text-left group">
+                    <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'} font-bold text-xs flex items-center justify-center">${u.username.toUpperCase()}</div><div><div class="text-sm font-bold text-slate-800">${u.name}</div><div class="text-xs text-slate-400">Chỉ tiêu: ${u.target} SP</div></div></div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white'}">${isFull ? u.target+'/'+u.target : '0/'+u.target}</span></button>`;
             }).join('');
         }
 
@@ -566,8 +542,8 @@
                 return `<div class="p-2.5 bg-indigo-50 border border-indigo-100 rounded-lg text-sm font-bold text-indigo-900 shadow-sm">${p ? p.name : pid}</div>`;
             }).join('');
             
-            document.getElementById('win-product-name').innerHTML = `<div class="grid grid-cols-2 gap-2 max-h-[45vh] overflow-y-auto px-1">${listHtml}</div>`;
-            document.getElementById('win-modal-subtext').textContent = `Tuyệt vời! Hệ thống đã chọn ngẫu nhiên đủ ${myPicks.length} sản phẩm theo chỉ tiêu của bạn.`;
+            document.getElementById('win-product-name').innerHTML = `<div class="grid grid-cols-3 gap-2 max-h-[45vh] overflow-y-auto px-1">${listHtml}</div>`;
+            document.getElementById('win-modal-subtext').textContent = `Tuyệt vời! Hệ thống đã chọn ngẫu nhiên đủ ${myPicks.length} sản phẩm cho bạn.`;
             document.getElementById('win-modal').classList.remove('hidden');
         }
 
@@ -576,7 +552,7 @@
         function updateAllUI() {
             if (!currentUser || !appState) return;
             const totalPicked = appState.users.filter(u=>u.hasSpun).length;
-            document.getElementById('header-stats-text').textContent = `Đã quay: ${totalPicked}/8 giám khảo • ${appState.products.length} SP`;
+            document.getElementById('header-stats-text').textContent = `Đã quay: ${totalPicked}/3 giám khảo • ${appState.products.length} SP`;
             
             const ava = document.getElementById('current-user-avatar'), nm = document.getElementById('current-user-name'), tu = document.getElementById('current-user-turns');
             nm.textContent = currentUser.name;
@@ -597,7 +573,7 @@
             if (isSpinning) { mb.disabled=true; mbt.textContent='ĐANG QUAY...'; return; }
             if (currentUser.role==='admin') { mb.disabled=true; mbt.textContent='ADMIN KHÔNG QUAY'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-amber-800'; sb.innerHTML='Chế độ Admin.'; return; }
             
-            if (currentUser.hasSpun) { mb.disabled=true; mbt.textContent='ĐÃ NHẬN ĐỦ SẢN PHẨM'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-800'; sb.innerHTML=`Bạn đã hoàn thành nhận đủ <strong>${currentUser.target}</strong> sản phẩm.`; return; }
+            if (currentUser.hasSpun) { mb.disabled=true; mbt.textContent='ĐÃ NHẬN ĐỦ 9 SẢN PHẨM'; sb.className='w-full mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-800'; sb.innerHTML=`Bạn đã hoàn thành nhận đủ <strong>${currentUser.target}</strong> sản phẩm.`; return; }
             mb.disabled=false; mbt.textContent=`BẤM QUAY ĐỂ NHẬN ${currentUser.target} SẢN PHẨM`; sb.className='w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center text-xs text-indigo-900'; sb.innerHTML=`Chỉ tiêu của bạn là <strong>${currentUser.target} sản phẩm</strong>.`;
         }
 
@@ -609,31 +585,28 @@
                     const picks = appState.allocation[u.id] || [];
                     picks.forEach(pid => { 
                         const p = appState.products.find(x => x.id === pid); 
-                        if (p) itemsHtml += `<div class="text-[11px] py-1 px-2 bg-indigo-50/80 text-indigo-950 rounded truncate" title="${p.name}">${p.name}</div>`; 
+                        if (p) itemsHtml += `<div class="text-xs font-medium py-1.5 px-2.5 bg-indigo-50/80 text-indigo-950 rounded-lg truncate" title="${p.name}">${p.name}</div>`; 
                     });
                 } else {
-                    itemsHtml = `<div class="text-xs text-slate-400 italic py-2 col-span-2">Chưa tiến hành quay bốc thăm</div>`;
+                    itemsHtml = `<div class="text-xs text-slate-400 italic py-2 col-span-3">Chưa tiến hành quay bốc thăm</div>`;
                 }
                 
-                return `<div class="p-4 rounded-2xl border ${im ? 'border-indigo-400 ring-2 ring-indigo-100 bg-white' : 'border-slate-200 bg-white'}"><div class="flex justify-between mb-3"><div class="flex gap-2"><span class="w-7 h-7 rounded-lg ${u.hasSpun?'bg-emerald-600':'bg-slate-800'} text-white text-xs font-bold flex items-center justify-center">${u.username.toUpperCase()}</span><div><div class="font-bold text-sm">${u.name} ${im?'<span class="text-[10px] bg-indigo-600 text-white px-1 rounded ml-1">Bạn</span>':''}</div><div class="text-[11px] text-slate-400">Chỉ tiêu: ${u.target} SP</div></div></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${u.hasSpun?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}">${u.hasSpun?u.target:0}/${u.target}</span></div><div class="grid grid-cols-2 gap-1.5">${itemsHtml}</div></div>`;
+                return `<div class="p-4 rounded-2xl border ${im ? 'border-indigo-400 ring-2 ring-indigo-100 bg-white' : 'border-slate-200 bg-white'}"><div class="flex justify-between mb-3"><div class="flex gap-2.5"><span class="w-8 h-8 rounded-lg ${u.hasSpun?'bg-emerald-600':'bg-slate-800'} text-white text-xs font-bold flex items-center justify-center">${u.username.toUpperCase()}</span><div><div class="font-bold text-sm">${u.name} ${im?'<span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded ml-1">Bạn</span>':''}</div><div class="text-[11px] text-slate-400">Chỉ tiêu: ${u.target} SP</div></div></div><span class="text-xs font-bold px-2.5 py-1 rounded-full h-fit ${u.hasSpun?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}">${u.hasSpun?u.target:0}/${u.target}</span></div><div class="grid grid-cols-3 gap-2">${itemsHtml}</div></div>`;
             }).join('');
         }
 
         function renderProductsTable() {
             let html = '';
             appState.products.forEach((p, idx) => {
-                for (let i=0; i<3; i++) {
-                    let taker = p.takenBy && p.takenBy[i];
-                    let isLast = i === 2;
-                    html += `
-                    <tr class="border-b ${isLast ? 'border-slate-200 bg-slate-50/30' : 'border-slate-100 hover:bg-indigo-50/40'}">
-                        ${i===0 ? `<td rowspan="3" class="py-2 px-3 text-center font-bold text-slate-500 border-r border-slate-100 align-middle">${idx+1}</td><td rowspan="3" class="py-2 px-3 font-semibold text-slate-800 border-r border-slate-100 align-middle">${p.name}</td>` : ''}
-                        <td class="py-2 px-3 text-center text-slate-500 border-r border-slate-100">Giám khảo ${i+1}</td>
-                        <td class="py-2 px-3 text-xs font-semibold ${taker ? 'text-indigo-700' : 'text-slate-400'}">
-                            ${taker ? `<i class="fa-solid fa-check text-emerald-600 mr-1"></i> ${taker.name} <span class="font-normal text-slate-400">(${taker.time})</span>` : '—'}
-                        </td>
-                    </tr>`;
-                }
+                let taker = p.takenBy && p.takenBy[0];
+                html += `
+                <tr class="border-b border-slate-100 hover:bg-indigo-50/40">
+                    <td class="py-2.5 px-3 text-center font-bold text-slate-500 border-r border-slate-100">${idx+1}</td>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800 border-r border-slate-100">${p.name}</td>
+                    <td class="py-2.5 px-3 text-xs font-semibold ${taker ? 'text-indigo-700' : 'text-slate-400'}">
+                        ${taker ? `<i class="fa-solid fa-check text-emerald-600 mr-1"></i> ${taker.name} <span class="font-normal text-slate-400">(${taker.time})</span>` : '—'}
+                    </td>
+                </tr>`;
             });
             document.getElementById('products-table-body').innerHTML = html;
         }
@@ -651,7 +624,7 @@
             document.getElementById('admin-controls-wrapper').classList.toggle('opacity-50', !i); 
             document.getElementById('admin-controls-wrapper').classList.toggle('pointer-events-none', !i);
             document.getElementById('admin-products-textarea').value = appState.products.map(p=>p.name).join('\n');
-            document.getElementById('admin-users-editor').innerHTML = appState.users.map((u,x)=>`<div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200"><span class="text-xs font-bold text-slate-500 w-24">${u.username} (${u.target} SP):</span><input type="text" id="edit-user-${x}" value="${u.name}" class="w-full px-2 py-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg"></div>`).join('');
+            document.getElementById('admin-users-editor').innerHTML = appState.users.map((u,x)=>`<div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span class="text-xs font-bold text-slate-500 w-24">${u.username} (${u.target} SP):</span><input type="text" id="edit-user-${x}" value="${u.name}" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg"></div>`).join('');
         }
 
         function saveProductsList() {
@@ -684,7 +657,7 @@
         }
 
         function confirmResetData() {
-            if (!confirm('Xóa kết quả của TẤT CẢ 8 giám khảo và Xáo trộn ngẫu nhiên phân công lại từ đầu?')) return;
+            if (!confirm('Xóa kết quả của TẤT CẢ 3 giám khảo và Xáo trộn ngẫu nhiên phân công lại từ đầu?')) return;
             appState.products.forEach(p=>{ p.takenBy=[]; }); 
             appState.users.forEach(u=>{ u.hasSpun=false; }); 
             const alloc = generateValidAllocation(appState.products, appState.users);
@@ -694,16 +667,12 @@
         }
 
         function exportCSV() {
-            let c = '\uFEFFSTT,Tên Sản Phẩm,Lượt Chấm,Giám Khảo\n';
+            let c = '\uFEFFSTT,Tên Sản Phẩm,Giám Khảo\n';
             appState.products.forEach((p, i) => {
-                for (let k=0; k<3; k++) {
-                    let u = (p.takenBy && p.takenBy[k]) ? p.takenBy[k].name : '';
-                    let stt = k === 0 ? (i+1) : '';
-                    let name = k === 0 ? p.name.replace(/"/g,'""') : '';
-                    c += `"${stt}","${name}","Giám khảo ${k+1}","${u.replace(/"/g,'""')}"\n`;
-                }
+                let u = (p.takenBy && p.takenBy[0]) ? p.takenBy[0].name : '';
+                c += `"${i+1}","${p.name.replace(/"/g,'""')}","${u.replace(/"/g,'""')}"\n`;
             });
-            const u = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})), a = document.createElement('a'); a.href = u; a.download = `ket-qua-cham-27sp-${new Date().getTime()}.csv`; a.click(); URL.revokeObjectURL(u);
+            const u = URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})), a = document.createElement('a'); a.href = u; a.download = `ket-qua-cham-27sp-3nguoi-${new Date().getTime()}.csv`; a.click(); URL.revokeObjectURL(u);
         }
 
         window.addEventListener('resize', () => { if (currentUser && !isSpinning) resizeAndDrawWheel(); });
