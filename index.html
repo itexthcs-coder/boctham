@@ -1,1368 +1,926 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vòng Quay Bốc Thăm May Mắn - 31 Sản Phẩm</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Inter & Font Awesome -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti cho hiệu ứng pháo giấy -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
-            min-height: 100vh;
-        }
-        /* Hiệu ứng đổ bóng cho vòng quay */
-        .wheel-container {
-            position: relative;
-            filter: drop-shadow(0 20px 25px rgba(0, 0, 0, 0.15));
-        }
-        /* Kim chỉ vòng quay */
-        .wheel-pointer {
-            position: absolute;
-            top: -14px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 18px solid transparent;
-            border-right: 18px solid transparent;
-            border-top: 36px solid #ef4444;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
-            z-index: 20;
-        }
-        .wheel-pointer::after {
-            content: '';
-            position: absolute;
-            top: -38px;
-            left: -8px;
-            width: 16px;
-            height: 16px;
-            background: #ffffff;
-            border-radius: 50%;
-        }
-        /* Tùy chỉnh thanh cuộn */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-        }
-        .btn-spin-pulse:not(:disabled) {
-            animation: pulse-ring 2s infinite;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vòng Quay Bốc Thăm Sản Phẩm (31 Sản Phẩm - 8 Người)</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary-light);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.15rem;
+      padding: 14px 32px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: #d97706;
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    /* Login Card */
+    .login-box {
+      max-width: 480px;
+      margin: 32px auto;
+      background: var(--card);
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .login-box h2 {
+      margin-bottom: 16px;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .quick-accounts {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .quick-accounts p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .quick-btn {
+      padding: 7px 8px;
+      font-size: 0.82rem;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+    .quick-btn:hover {
+      background: #dbeafe;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      margin-bottom: 14px;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Wheel */
+    .wheel-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto 20px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.2);
+      border: 6px solid #1e293b;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 32px solid #dc2626;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));
+      z-index: 10;
+    }
+
+    .spin-controls {
+      text-align: center;
+    }
+
+    .turns-info {
+      margin-top: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #1e3a8a;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .status-picked {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .status-avail {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Admin panel */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal h2 {
+      color: var(--success);
+      margin-bottom: 10px;
+    }
+
+    .prize-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 14px;
+      border-radius: 10px;
+      margin: 14px 0;
+      border: 2px dashed var(--primary-light);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+<body>
 
-    <!-- Thông báo Toast (Thay thế alert) -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <header>
+    <h1>🎡 Vòng Quay Bốc Thăm Sản Phẩm</h1>
+    <div class="user-bar hidden" id="userBar">
+      <span id="currentUserDisplay" class="badge"></span>
+      <button class="btn-outline" onclick="logout()">Đăng xuất</button>
+    </div>
+  </header>
 
+  <div class="container">
     <!-- MÀN HÌNH ĐĂNG NHẬP -->
-    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-4xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-12">
-            
-            <!-- Cột trái: Form đăng nhập -->
-            <div class="p-6 sm:p-8 md:col-span-5 flex flex-col justify-center bg-white">
-                <div class="mb-6">
-                    <div class="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-2xl mb-4 shadow-md shadow-indigo-200">
-                        <i class="fa-solid fa-dharmachakra fa-spin" style="--fa-animation-duration: 10s;"></i>
-                    </div>
-                    <h1 class="text-2xl font-extrabold text-slate-900">Bốc Thăm May Mắn</h1>
-                    <p class="text-sm text-slate-500 mt-1">Đăng nhập để bắt đầu lượt quay của bạn (Tối đa 4 lượt/người).</p>
-                </div>
+    <div id="loginSection" class="login-box">
+      <h2>Đăng Nhập Hệ Thống</h2>
+      <div class="form-group">
+        <label for="usernameInput">Tên đăng nhập</label>
+        <input type="text" id="usernameInput" placeholder="Ví dụ: user1 hoặc admin" />
+      </div>
+      <div class="form-group">
+        <label for="passwordInput">Mật khẩu</label>
+        <input type="password" id="passwordInput" placeholder="Mặc định: 123" onkeydown="if(event.key==='Enter') handleLogin()" />
+      </div>
+      <button class="btn-primary" style="width: 100%;" onclick="handleLogin()">Đăng nhập</button>
 
-                <form id="login-form" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Tên đăng nhập</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                                <i class="fa-solid fa-user"></i>
-                            </span>
-                            <input type="text" id="login-username" required placeholder="VD: user1 hoặc admin"
-                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition text-sm">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                                <i class="fa-solid fa-lock"></i>
-                            </span>
-                            <input type="password" id="login-password" required placeholder="Nhập mật khẩu..."
-                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition text-sm">
-                        </div>
-                    </div>
-                    <button type="submit"
-                        class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
-                        <span>Đăng Nhập</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </form>
+      <div class="quick-accounts">
+        <p>Đăng nhập nhanh 1-click (Mật khẩu mặc định: <b>123</b>)</p>
+        <div class="quick-grid" id="quickLoginGrid"></div>
+      </div>
+    </div>
 
-                <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 flex items-center justify-between">
-                    <span>Tổng: 31 Sản phẩm</span>
-                    <span>8 Người chơi × 4 lượt</span>
-                </div>
-            </div>
-
-            <!-- Cột phải: Đăng nhập nhanh 1-Click -->
-            <div class="p-6 sm:p-8 md:col-span-7 bg-slate-50 border-t md:border-t-0 md:border-l border-slate-100 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">
-                            <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Đăng nhập nhanh (1-Click)
-                        </h2>
-                        <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2.5 py-0.5 rounded-full">Mật khẩu mặc định: 123</span>
-                    </div>
-                    <p class="text-xs text-slate-500 mb-4">Chọn nhanh tài khoản bên dưới để vào quay ngay hoặc quản trị hệ thống:</p>
-
-                    <!-- Nút Admin -->
-                    <button type="button" onclick="quickLogin('admin', 'admin123')"
-                        class="w-full mb-4 p-3 bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 text-white rounded-xl shadow-sm flex items-center justify-between transition group">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
-                                <i class="fa-solid fa-crown"></i>
-                            </div>
-                            <div class="text-left">
-                                <div class="font-bold text-sm">Quản Trị Viên (Admin)</div>
-                                <div class="text-xs text-slate-400">Quản lý 31 sản phẩm, đổi tên, reset & xuất Excel</div>
-                            </div>
-                        </div>
-                        <span class="text-xs bg-white/10 px-2.5 py-1 rounded-lg group-hover:bg-white/20 transition">Vào quản lý →</span>
-                    </button>
-
-                    <!-- Danh sách 8 người chơi -->
-                    <div id="quick-login-users" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1">
-                        <!-- Render bằng JS -->
-                    </div>
-                </div>
-
-                <div class="mt-4 bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-800 flex items-start gap-2.5">
-                    <i class="fa-solid fa-circle-info text-amber-500 mt-0.5 text-sm"></i>
-                    <div>
-                        <strong>Lưu ý quy tắc:</strong> Có 31 sản phẩm cho 8 người (tổng 32 lượt). Sản phẩm nào đã bốc sẽ biến mất khỏi vòng quay. Lượt thứ 32 cuối cùng sẽ hết quà.
-                    </div>
-                </div>
-            </div>
+    <!-- MÀN HÌNH CHÍNH SAU KHI ĐĂNG NHẬP -->
+    <div id="appSection" class="hidden">
+      <!-- Khu vực Quản trị (chỉ hiện khi đăng nhập admin) -->
+      <div id="adminPanel" class="card hidden">
+        <h3>
+          <span>⚙️ Bảng Điều Khiển Quản Trị (Admin)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-success" onclick="exportExcelCSV()">📥 Xuất File Excel (.CSV)</button>
+            <button class="btn-danger" onclick="resetAllDraws()">🔄 Reset Toàn Bộ Lượt Bốc</button>
+          </div>
+        </h3>
+        <div class="admin-grid">
+          <div class="form-group">
+            <label>Danh sách 31 Sản Phẩm (Mỗi dòng 1 sản phẩm):</label>
+            <textarea id="adminProductsInput" rows="10"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Tên hiển thị 8 Người Bốc (Mỗi dòng 1 người, tương ứng user1 → user8):</label>
+            <textarea id="adminUsersInput" rows="10"></textarea>
+          </div>
         </div>
-    </div>
+        <button class="btn-primary" onclick="saveAdminConfig()">💾 Lưu Danh Sách Sản Phẩm & Người Bốc</button>
+      </div>
 
-    <!-- MÀN HÌNH CHÍNH (APP) -->
-    <div id="app-screen" class="hidden min-h-screen flex flex-col">
-        <!-- Navbar -->
-        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white text-lg shadow-sm">
-                        <i class="fa-solid fa-dharmachakra"></i>
-                    </div>
-                    <div>
-                        <span class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight block leading-none">Vòng Quay May Mắn</span>
-                        <span class="text-[11px] text-slate-500 font-medium" id="header-stats-text">Còn lại: 31/31 sản phẩm</span>
-                    </div>
-                </div>
+      <div class="main-grid">
+        <!-- Cột trái: Vòng quay -->
+        <div class="card">
+          <h3>
+            <span>🎯 Vòng Quay Trực Tiếp</span>
+            <span id="remainingCountBadge" style="font-size:0.9rem; color:var(--muted);"></span>
+          </h3>
+          <div class="wheel-wrapper">
+            <div class="pointer"></div>
+            <canvas id="wheelCanvas" width="500" height="500"></canvas>
+          </div>
+          <div class="spin-controls">
+            <button id="spinBtn" class="btn-accent" onclick="spinWheel()">QUAY NGAY</button>
+            <div class="turns-info" id="userTurnStatus"></div>
+          </div>
+        </div>
 
-                <!-- Thông tin User đang đăng nhập -->
-                <div class="flex items-center gap-2 sm:gap-4">
-                    <div id="user-badge" class="flex items-center gap-2.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
-                        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold" id="current-user-avatar">
-                            U1
-                        </div>
-                        <div class="text-left">
-                            <div class="text-xs font-bold text-slate-800 leading-tight" id="current-user-name">Người chơi 1</div>
-                            <div class="text-[11px] font-semibold text-indigo-600 leading-tight" id="current-user-turns">Đã bốc: 0/4 lượt</div>
-                        </div>
-                    </div>
-
-                    <button onclick="logout()" title="Đăng xuất / Đổi người chơi"
-                        class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 border border-rose-200/60">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span class="hidden sm:inline">Đổi tài khoản</span>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- Nội dung chính -->
-        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- CỘT TRÁI: VÒNG QUAY MAY MẮN (5 cột trên desktop) -->
-            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col items-center">
-                <div class="w-full flex items-center justify-between mb-4">
-                    <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
-                        <i class="fa-solid fa-bullseye text-indigo-600"></i> Vòng Quay Bốc Thăm
-                    </h2>
-                    <button id="btn-sound" onclick="toggleSound()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition">
-                        <i class="fa-solid fa-volume-high mr-1"></i> Âm thanh: Bật
-                    </button>
-                </div>
-
-                <!-- Khu vực Canvas Vòng Quay -->
-                <div class="wheel-container w-full max-w-[360px] aspect-square my-2 flex items-center justify-center">
-                    <div class="wheel-pointer"></div>
-                    <canvas id="wheel-canvas" class="w-full h-full rounded-full"></canvas>
-                    
-                    <!-- Nút tâm vòng quay -->
-                    <button id="center-spin-btn" onclick="startSpin()"
-                        class="absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-indigo-600 shadow-xl flex flex-col items-center justify-center text-indigo-700 font-extrabold text-xs sm:text-sm hover:scale-105 active:scale-95 transition z-10 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
-                        <span>QUAY</span>
-                    </button>
-                </div>
-
-                <!-- Trạng thái lượt quay của người dùng hiện tại -->
-                <div id="turn-status-box" class="w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center">
-                    <!-- Cập nhật bằng JS -->
-                </div>
-
-                <!-- Nút bấm quay lớn bên dưới -->
-                <button id="main-spin-btn" onclick="startSpin()"
-                    class="btn-spin-pulse w-full mt-4 py-3.5 px-6 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:from-slate-400 disabled:to-slate-500 text-white font-bold text-base rounded-xl shadow-lg shadow-indigo-200 disabled:shadow-none transition flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
-                    <i class="fa-solid fa-play"></i>
-                    <span id="main-spin-btn-text">BẮT ĐẦU QUAY THƯỞNG</span>
-                </button>
-
-                <!-- Sản phẩm người hiện tại đã bốc được -->
-                <div id="my-won-items-box" class="w-full mt-5 pt-4 border-t border-slate-100">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sản phẩm bạn đã bốc được:</div>
-                    <div id="my-won-items-list" class="grid grid-cols-2 gap-2">
-                        <!-- Render JS -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- CỘT PHẢI: THỐNG KÊ, DANH SÁCH & QUẢN TRỊ (7 cột trên desktop) -->
-            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
-                <!-- Thanh Tabs -->
-                <div class="flex border-b border-slate-200 bg-slate-50/70 px-2 pt-2 gap-1 overflow-x-auto">
-                    <button onclick="switchTab('players')" id="tab-btn-players"
-                        class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white transition whitespace-nowrap">
-                        <i class="fa-solid fa-users mr-1.5"></i> Kết Quả 8 Người Bốc
-                    </button>
-                    <button onclick="switchTab('products')" id="tab-btn-products"
-                        class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition whitespace-nowrap">
-                        <i class="fa-solid fa-gift mr-1.5"></i> Danh Sách 31 Sản Phẩm
-                    </button>
-                    <button onclick="switchTab('admin')" id="tab-btn-admin"
-                        class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition whitespace-nowrap">
-                        <i class="fa-solid fa-sliders mr-1.5"></i> Cài Đặt & Quản Lý
-                    </button>
-                </div>
-
-                <!-- TAB 1: BẢNG TỔNG HỢP 8 NGƯỜI CHƠI -->
-                <div id="tab-content-players" class="p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-base">Bảng Tổng Hợp Kết Quả Bốc Thăm</h3>
-                            <p class="text-xs text-slate-500">Mỗi người chơi được bốc tối đa 4 sản phẩm (Tổng 31 sản phẩm).</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-file-excel"></i> Xuất Excel (CSV)
-                            </button>
-                            <button onclick="copySummaryTable()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition flex items-center gap-1.5">
-                                <i class="fa-regular fa-copy"></i> Copy kết quả
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="players-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        <!-- Render JS -->
-                    </div>
-                </div>
-
-                <!-- TAB 2: DANH SÁCH 31 SẢN PHẨM -->
-                <div id="tab-content-products" class="hidden p-5 sm:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-base">Trạng Thái 31 Sản Phẩm</h3>
-                            <p class="text-xs text-slate-500">Sản phẩm đã bốc sẽ tự động ẩn khỏi vòng quay.</p>
-                        </div>
-                        <div class="flex items-center gap-2 text-xs">
-                            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold" id="badge-avail-count">Còn lại: 31</span>
-                            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold" id="badge-taken-count">Đã bốc: 0</span>
-                        </div>
-                    </div>
-
-                    <!-- Bộ lọc nhanh -->
-                    <div class="flex gap-2 mb-3">
-                        <button onclick="filterProducts('all')" id="filter-all" class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Tất cả</button>
-                        <button onclick="filterProducts('available')" id="filter-available" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Còn trên vòng quay</button>
-                        <button onclick="filterProducts('taken')" id="filter-taken" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Đã có người bốc</button>
-                    </div>
-
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[480px] overflow-y-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase sticky top-0 z-10 border-b border-slate-200">
-                                <tr>
-                                    <th class="py-2.5 px-3 w-12 text-center">STT</th>
-                                    <th class="py-2.5 px-3">Tên Sản Phẩm</th>
-                                    <th class="py-2.5 px-3 w-32 text-center">Trạng Thái</th>
-                                    <th class="py-2.5 px-3">Người Bốc Được</th>
-                                </tr>
-                            </thead>
-                            <tbody id="products-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
-                                <!-- Render JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- TAB 3: QUẢN TRỊ & CÀI ĐẶT -->
-                <div id="tab-content-admin" class="hidden p-5 sm:p-6">
-                    <!-- Cảnh báo nếu không phải Admin -->
-                    <div id="non-admin-notice" class="hidden mb-4 p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm flex items-center justify-between gap-3">
-                        <div>
-                            <i class="fa-solid fa-lock mr-1.5 text-amber-500"></i>
-                            Bạn đang đăng nhập với tài khoản người chơi. Vui lòng đăng nhập tài khoản <strong>Admin</strong> để chỉnh sửa hoặc reset dữ liệu.
-                        </div>
-                        <button onclick="quickLogin('admin', 'admin123')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg whitespace-nowrap">
-                            Đăng nhập Admin
-                        </button>
-                    </div>
-
-                    <div id="admin-controls-wrapper" class="space-y-6">
-                        <!-- Chỉnh sửa danh sách 31 sản phẩm -->
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="font-bold text-sm text-slate-800">1. Danh sách sản phẩm (Mỗi dòng 1 sản phẩm)</label>
-                                <span id="textarea-line-count" class="text-xs font-semibold text-indigo-600">31 sản phẩm</span>
-                            </div>
-                            <p class="text-xs text-slate-500 mb-2">Bạn có thể dán danh sách 31 sản phẩm từ Excel/Word vào đây (Lưu ý: Lưu danh sách mới sẽ đặt lại trạng thái bốc thăm).</p>
-                            <textarea id="admin-products-textarea" rows="7"
-                                class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
-                                placeholder="Nhập tên các sản phẩm, mỗi sản phẩm một dòng..."></textarea>
-                            <div class="mt-2 flex justify-end">
-                                <button onclick="saveProductsList()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                                    <i class="fa-solid fa-save mr-1"></i> Lưu Danh Sách Sản Phẩm
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Chỉnh sửa tên 8 người chơi -->
-                        <div class="pt-4 border-t border-slate-200">
-                            <label class="font-bold text-sm text-slate-800 block mb-1.5">2. Tên & Tài khoản 8 người chơi</label>
-                            <div id="admin-users-editor" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
-                                <!-- Render JS -->
-                            </div>
-                            <div class="flex justify-end">
-                                <button onclick="saveUsersList()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                                    <i class="fa-solid fa-user-check mr-1"></i> Cập Nhật Tên Người Chơi
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Sao lưu / Khôi phục & Reset -->
-                        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex flex-wrap gap-2">
-                                <button onclick="exportJSON()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
-                                    <i class="fa-solid fa-download mr-1"></i> Tải file Backup (.JSON)
-                                </button>
-                                <label class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition cursor-pointer">
-                                    <i class="fa-solid fa-upload mr-1"></i> Nạp file Backup
-                                    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)">
-                                </label>
-                            </div>
-
-                            <button onclick="openResetModal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Toàn Bộ Kết Quả
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- MODAL CHÚC MỪNG KHI QUAY TRÚNG -->
-    <div id="win-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all scale-100">
-            <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner">
-                <i class="fa-solid fa-trophy"></i>
-            </div>
-            <div class="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">Chúc Mừng Bạn Đã Bốc Được</div>
-            <h3 id="win-product-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-3 p-3 bg-indigo-50 rounded-2xl border border-indigo-100 text-indigo-900">
-                Sản phẩm 1
+        <!-- Cột phải: Bảng thống kê 31 sản phẩm & người bốc -->
+        <div>
+          <div class="card">
+            <h3>
+              <span>📋 Danh Sách 31 Sản Phẩm & Người Bốc</span>
+              <button class="btn-success" style="padding: 6px 12px; font-size:0.85rem;" onclick="exportExcelCSV()">📥 Xuất Excel</button>
             </h3>
-            <p id="win-modal-subtext" class="text-sm text-slate-500 mb-6">
-                Sản phẩm này đã được ghi nhận vào danh sách của bạn và xóa khỏi vòng quay!
-            </p>
-            <button onclick="closeWinModal()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition">
-                Tiếp Tục
-            </button>
-        </div>
-    </div>
-
-    <!-- MODAL XÁC NHẬN RESET (Thay thế confirm) -->
-    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center text-xl mb-4">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 55px;">STT</th>
+                    <th>Tên Sản Phẩm (1 - 31)</th>
+                    <th>Tên Người Bốc</th>
+                  </tr>
+                </thead>
+                <tbody id="productTableBody"></tbody>
+              </table>
             </div>
-            <h3 class="text-lg font-bold text-slate-900">Xác nhận đặt lại dữ liệu?</h3>
-            <p class="text-sm text-slate-500 mt-1 mb-5">
-                Toàn bộ kết quả đã bốc của 8 người chơi sẽ bị xóa và 31 sản phẩm sẽ được đưa trở lại vòng quay.
-            </p>
-            <div class="flex gap-2.5">
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">
-                    Hủy bỏ
-                </button>
-                <button onclick="confirmResetData()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-sm transition">
-                    Đồng ý Reset
-                </button>
+          </div>
+
+          <div class="card">
+            <h3>👥 Thống Kê Theo 8 Người Bốc (Tối đa 4 lượt/người)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tài khoản</th>
+                    <th>Tên Người Bốc</th>
+                    <th style="width: 95px;">Đã bốc</th>
+                    <th>Sản phẩm đã trúng</th>
+                  </tr>
+                </thead>
+                <tbody id="userSummaryBody"></tbody>
+              </table>
             </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
 
-    <script>
-        /**
-         * HỆ THỐNG DỮ LIỆU & CẤU HÌNH MẶC ĐỊNH
-         */
-        const STORAGE_KEY = 'lucky_wheel_31_items_v1';
-        const MAX_TURNS_PER_USER = 4;
+  <!-- Modal thông báo trúng thưởng -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal">
+      <h2>🎉 Chúc Mừng Bạn!</h2>
+      <p id="modalWinnerName" style="font-weight:600;"></p>
+      <div class="prize-name" id="modalPrizeName"></div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:16px;">
+        Sản phẩm này đã được ghi nhận vào danh sách và tự động xóa khỏi vòng quay.
+      </p>
+      <button class="btn-primary" onclick="closeModal()">Xác nhận</button>
+    </div>
+  </div>
 
-        // Bảng màu rực rỡ cho các ô vòng quay
-        const WHEEL_COLORS = [
-            '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981',
-            '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef',
-            '#f43f5e', '#ec4899', '#14b8a6', '#eab308', '#22c55e'
-        ];
+  <script>
+    const STORAGE_KEY = 'lucky_wheel_31_8_state_v1';
+    const MAX_PICKS_PER_USER = 4;
 
-        // Tạo dữ liệu mặc định: 31 sản phẩm & 8 người chơi
-        function createDefaultState() {
-            const products = Array.from({ length: 31 }, (_, i) => ({
-                id: `prod_${i + 1}`,
-                name: `Sản phẩm ${i + 1}`,
-                takenBy: null,      // userId của người bốc
-                takenByName: null,  // Tên hiển thị của người bốc
-                takenAt: null       // Thời gian bốc
-            }));
+    const DEFAULT_PRODUCTS = Array.from({ length: 31 }, (_, i) => `Sản phẩm ${String(i + 1).padStart(2, '0')}`);
+    const DEFAULT_USERS = Array.from({ length: 8 }, (_, i) => ({
+      username: `user${i + 1}`,
+      password: '123',
+      displayName: `Người bốc ${i + 1}`
+    }));
 
-            const users = Array.from({ length: 8 }, (_, i) => ({
-                id: `user_${i + 1}`,
-                username: `user${i + 1}`,
-                password: '123',
-                name: `Người chơi ${i + 1}`,
-                role: 'user'
-            }));
+    const COLORS = [
+      '#2563eb', '#dc2626', '#16a34a', '#d97706',
+      '#7c3aed', '#0891b2', '#db2777', '#4f46e5',
+      '#059669', '#ea580c', '#0284c7', '#9333ea'
+    ];
 
-            return {
-                products,
-                users,
-                admin: {
-                    id: 'admin',
-                    username: 'admin',
-                    password: '123', // Hỗ trợ cả 123 và admin123 khi đăng nhập
-                    name: 'Quản Trị Viên',
-                    role: 'admin'
-                }
-            };
+    let state = loadState();
+    let currentUser = null;
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          console.error(e);
         }
+      }
+      return {
+        products: DEFAULT_PRODUCTS.map((name, idx) => ({
+          id: idx + 1,
+          name: name,
+          pickedByUsername: null,
+          pickedByName: null
+        })),
+        users: DEFAULT_USERS,
+        adminPassword: '123'
+      };
+    }
 
-        // State toàn cục
-        let appState = loadState();
-        let currentUser = null;
-        let isSpinning = false;
-        let currentRotation = 0; // Radian
-        let soundEnabled = true;
-        let currentProductFilter = 'all';
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.users)) {
-                        return parsed;
-                    }
-                }
-            } catch (e) {
-                console.error('Lỗi đọc localStorage:', e);
-            }
-            return createDefaultState();
+    // Khởi tạo nút đăng nhập nhanh
+    function renderQuickLogins() {
+      const grid = document.getElementById('quickLoginGrid');
+      grid.innerHTML = '';
+      state.users.forEach(u => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-btn';
+        btn.textContent = `${u.username} (${u.displayName})`;
+        btn.onclick = () => quickLogin(u.username);
+        grid.appendChild(btn);
+      });
+      const adminBtn = document.createElement('button');
+      adminBtn.className = 'quick-btn';
+      adminBtn.style.background = '#fef3c7';
+      adminBtn.style.color = '#92400e';
+      adminBtn.style.borderColor = '#fcd34d';
+      adminBtn.textContent = 'admin (Quản trị)';
+      adminBtn.onclick = () => quickLogin('admin');
+      grid.appendChild(adminBtn);
+    }
+
+    function quickLogin(username) {
+      document.getElementById('usernameInput').value = username;
+      document.getElementById('passwordInput').value = '123';
+      handleLogin();
+    }
+
+    function handleLogin() {
+      const username = document.getElementById('usernameInput').value.trim().toLowerCase();
+      const password = document.getElementById('passwordInput').value.trim();
+
+      if (username === 'admin') {
+        if (password !== state.adminPassword && password !== 'admin123') {
+          alert('Sai mật khẩu quản trị viên (mặc định: 123)');
+          return;
         }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                showToast('Không thể lưu dữ liệu vào trình duyệt!', 'error');
-            }
+        currentUser = { username: 'admin', displayName: 'Quản trị viên (Admin)', isAdmin: true };
+      } else {
+        const found = state.users.find(u => u.username.toLowerCase() === username);
+        if (!found || found.password !== password) {
+          alert('Sai tên đăng nhập hoặc mật khẩu! (Tài khoản: user1 -> user8, mật khẩu: 123)');
+          return;
         }
+        currentUser = { ...found, isAdmin: false };
+      }
 
-        /**
-         * ÂM THANH WEB AUDIO API (Không cần file âm thanh ngoài)
-         */
-        let audioCtx = null;
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('userBar').classList.remove('hidden');
+      document.getElementById('currentUserDisplay').textContent = `Xin chào: ${currentUser.displayName}`;
+
+      if (currentUser.isAdmin) {
+        document.getElementById('adminPanel').classList.remove('hidden');
+        document.getElementById('adminProductsInput').value = state.products.map(p => p.name).join('\n');
+        document.getElementById('adminUsersInput').value = state.users.map(u => u.displayName).join('\n');
+      } else {
+        document.getElementById('adminPanel').classList.add('hidden');
+      }
+
+      refreshUI();
+    }
+
+    function logout() {
+      if (isSpinning) return;
+      currentUser = null;
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('userBar').classList.add('hidden');
+      document.getElementById('usernameInput').value = '';
+      document.getElementById('passwordInput').value = '';
+      renderQuickLogins();
+    }
+
+    function saveAdminConfig() {
+      const prodLines = document.getElementById('adminProductsInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const userLines = document.getElementById('adminUsersInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (prodLines.length !== 31) {
+        alert(`Vui lòng nhập đúng 31 sản phẩm (hiện tại bạn đang nhập ${prodLines.length} dòng).`);
+        return;
+      }
+
+      if (userLines.length !== 8) {
+        alert(`Vui lòng nhập đúng 8 tên người bốc (hiện tại bạn đang nhập ${userLines.length} dòng).`);
+        return;
+      }
+
+      // Cập nhật tên người bốc
+      state.users.forEach((u, idx) => {
+        u.displayName = userLines[idx];
+      });
+
+      // Cập nhật tên sản phẩm và đồng bộ lại tên người đã bốc (nếu có)
+      state.products.forEach((p, idx) => {
+        p.name = prodLines[idx];
+        if (p.pickedByUsername) {
+          const matchedUser = state.users.find(u => u.username === p.pickedByUsername);
+          if (matchedUser) p.pickedByName = matchedUser.displayName;
         }
+      });
 
-        function playTickSound() {
-            if (!soundEnabled) return;
-            try {
-                initAudio();
-                if (!audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.04);
-                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.045);
-            } catch (e) {}
+      saveState();
+      refreshUI();
+      alert('Đã cập nhật thành công danh sách 31 sản phẩm và 8 người bốc!');
+    }
+
+    function resetAllDraws() {
+      if (!confirm('Bạn có chắc chắn muốn xóa toàn bộ kết quả bốc thăm để quay lại từ đầu không?')) return;
+      state.products.forEach(p => {
+        p.pickedByUsername = null;
+        p.pickedByName = null;
+      });
+      saveState();
+      refreshUI();
+    }
+
+    function getAvailableProducts() {
+      return state.products.filter(p => !p.pickedByUsername);
+    }
+
+    function getUserPickedCount(username) {
+      return state.products.filter(p => p.pickedByUsername === username).length;
+    }
+
+    function refreshUI() {
+      const available = getAvailableProducts();
+      document.getElementById('remainingCountBadge').textContent = `Còn lại: ${available.length}/31 sản phẩm`;
+
+      const spinBtn = document.getElementById('spinBtn');
+      const turnStatus = document.getElementById('userTurnStatus');
+
+      if (!currentUser || currentUser.isAdmin) {
+        spinBtn.disabled = true;
+        turnStatus.textContent = 'Tài khoản Admin chỉ dùng để quản lý & theo dõi. Hãy đăng nhập user1 → user8 để quay.';
+      } else {
+        const pickedCount = getUserPickedCount(currentUser.username);
+        const remainingTurns = MAX_PICKS_PER_USER - pickedCount;
+
+        if (available.length === 0) {
+          spinBtn.disabled = true;
+          turnStatus.textContent = 'Tất cả 31 sản phẩm trên vòng quay đã được bốc hết!';
+        } else if (remainingTurns <= 0) {
+          spinBtn.disabled = true;
+          turnStatus.textContent = `Bạn đã hoàn thành đủ ${MAX_PICKS_PER_USER}/${MAX_PICKS_PER_USER} lượt bốc.`;
+        } else {
+          spinBtn.disabled = isSpinning;
+          turnStatus.textContent = `Bạn đã bốc ${pickedCount}/${MAX_PICKS_PER_USER} sản phẩm (Còn ${remainingTurns} lượt quay).`;
         }
+      }
 
-        function playWinSound() {
-            if (!soundEnabled) return;
-            try {
-                initAudio();
-                if (!audioCtx) return;
-                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-                notes.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    const startTime = audioCtx.currentTime + idx * 0.11;
-                    osc.frequency.setValueAtTime(freq, startTime);
-                    gain.gain.setValueAtTime(0.2, startTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.4);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(startTime);
-                    osc.stop(startTime + 0.42);
-                });
-            } catch (e) {}
+      renderTables();
+      drawWheel();
+    }
+
+    function renderTables() {
+      // Bảng 1: 31 sản phẩm
+      const prodBody = document.getElementById('productTableBody');
+      prodBody.innerHTML = '';
+      state.products.forEach((p, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${idx + 1}</b></td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${p.pickedByName ? `<span class="status-picked">${escapeHtml(p.pickedByName)}</span>` : '<span class="status-avail">Chưa bốc</span>'}</td>
+        `;
+        prodBody.appendChild(tr);
+      });
+
+      // Bảng 2: Thống kê 8 người
+      const userBody = document.getElementById('userSummaryBody');
+      userBody.innerHTML = '';
+      state.users.forEach(u => {
+        const userPicks = state.products.filter(p => p.pickedByUsername === u.username);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${u.username}</b></td>
+          <td>${escapeHtml(u.displayName)}</td>
+          <td><b>${userPicks.length} / ${MAX_PICKS_PER_USER}</b></td>
+          <td>${userPicks.length > 0 ? userPicks.map(item => escapeHtml(item.name)).join(', ') : '<span class="status-avail">Chưa có</span>'}</td>
+        `;
+        userBody.appendChild(tr);
+      });
+    }
+
+    // Vẽ vòng quay trên Canvas
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const available = getAvailableProducts();
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (available.length === 0) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 22px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ĐÃ BỐC HẾT 31 SẢN PHẨM', cx, cy);
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / available.length;
+
+      available.forEach((item, i) => {
+        const startAngle = currentAngle + i * sliceAngle;
+        const endAngle = startAngle + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+
+        ctx.fillStyle = COLORS[i % COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Vẽ chữ tên sản phẩm
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = available.length > 20 ? 'bold 12px Segoe UI' : 'bold 14px Segoe UI';
+
+        const label = item.name.length > 22 ? item.name.slice(0, 20) + '…' : item.name;
+        ctx.fillText(label, radius - 16, 0);
+        ctx.restore();
+      });
+
+      // Tâm vòng quay
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1e293b';
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning || !currentUser || currentUser.isAdmin) return;
+      const available = getAvailableProducts();
+      const pickedCount = getUserPickedCount(currentUser.username);
+      if (available.length === 0 || pickedCount >= MAX_PICKS_PER_USER) return;
+
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+
+      // Chọn ngẫu nhiên 1 sản phẩm còn lại
+      const targetIndex = Math.floor(Math.random() * available.length);
+      const selectedProduct = available[targetIndex];
+
+      const sliceAngle = (Math.PI * 2) / available.length;
+      // Kim chỉ ở hướng 12 giờ (-PI / 2)
+      const targetSliceCenter = targetIndex * sliceAngle + sliceAngle / 2;
+      const pointerAngle = -Math.PI / 2;
+
+      const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+      let desiredFinalAngle = pointerAngle - targetSliceCenter;
+      while (desiredFinalAngle < currentAngle) {
+        desiredFinalAngle += Math.PI * 2;
+      }
+      const finalAngle = desiredFinalAngle + extraSpins;
+
+      const startAngle = currentAngle;
+      const duration = 4200; // 4.2 giây
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Easing cubic out
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (finalAngle - startAngle) * easeOut;
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentAngle = finalAngle % (Math.PI * 2);
+          isSpinning = false;
+          finalizePick(selectedProduct);
         }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const btn = document.getElementById('btn-sound');
-            btn.innerHTML = soundEnabled
-                ? '<i class="fa-solid fa-volume-high mr-1 text-indigo-600"></i> Âm thanh: Bật'
-                : '<i class="fa-solid fa-volume-xmark mr-1 text-slate-400"></i> Âm thanh: Tắt';
-        }
-
-        /**
-         * THÔNG BÁO TOAST
-         */
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                warning: 'bg-amber-500 text-white',
-                info: 'bg-slate-800 text-white'
-            };
-            const icons = {
-                success: 'fa-circle-check',
-                error: 'fa-circle-exclamation',
-                warning: 'fa-triangle-exclamation',
-                info: 'fa-circle-info'
-            };
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-x-0 pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-x-4');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        /**
-         * ĐĂNG NHẬP & QUẢN LÝ PHIÊN
-         */
-        function renderQuickLoginList() {
-            const container = document.getElementById('quick-login-users');
-            container.innerHTML = appState.users.map(u => {
-                const wonCount = appState.products.filter(p => p.takenBy === u.id).length;
-                const isFull = wonCount >= MAX_TURNS_PER_USER;
-                return `
-                    <button type="button" onclick="quickLogin('${u.username}', '${u.password}')"
-                        class="p-2.5 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl flex items-center justify-between transition text-left group">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-8 h-8 rounded-lg ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'} font-bold text-xs flex items-center justify-center shrink-0">
-                                ${u.username.toUpperCase()}
-                            </div>
-                            <div class="truncate">
-                                <div class="text-xs font-bold text-slate-800 truncate">${u.name}</div>
-                                <div class="text-[11px] text-slate-400">TK: ${u.username}</div>
-                            </div>
-                        </div>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isFull ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600 group-hover:bg-indigo-600 group-hover:text-white'}">
-                            ${wonCount}/${MAX_TURNS_PER_USER}
-                        </span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        document.getElementById('login-form').addEventListener('submit', function (e) {
-            e.preventDefault();
-            const username = document.getElementById('login-username').value.trim().toLowerCase();
-            const password = document.getElementById('login-password').value.trim();
-            attemptLogin(username, password);
-        });
-
-        function quickLogin(username, password) {
-            attemptLogin(username.toLowerCase(), password);
-        }
-
-        function attemptLogin(username, password) {
-            // Kiểm tra Admin
-            if (username === 'admin' && (password === appState.admin.password || password === 'admin123' || password === '123')) {
-                currentUser = appState.admin;
-                enterApp();
-                showToast('Đã đăng nhập với quyền Quản Trị Viên', 'success');
-                return;
-            }
-
-            // Kiểm tra 8 người chơi
-            const foundUser = appState.users.find(u => u.username.toLowerCase() === username && u.password === password);
-            if (foundUser) {
-                currentUser = foundUser;
-                enterApp();
-                showToast(`Xin chào, ${foundUser.name}!`, 'success');
-            } else {
-                showToast('Sai tên đăng nhập hoặc mật khẩu!', 'error');
-            }
-        }
-
-        function enterApp() {
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-screen').classList.remove('hidden');
-            
-            // Nếu là admin thì mặc định mở tab quản lý hoặc tab kết quả
-            if (currentUser.role === 'admin') {
-                switchTab('admin');
-            } else {
-                switchTab('players');
-            }
-
-            updateAllUI();
-            resizeAndDrawWheel();
-        }
-
-        function logout() {
-            if (isSpinning) {
-                showToast('Vòng quay đang chạy, vui lòng đợi dừng hẳn!', 'warning');
-                return;
-            }
-            currentUser = null;
-            document.getElementById('app-screen').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-            document.getElementById('login-username').value = '';
-            document.getElementById('login-password').value = '';
-            renderQuickLoginList();
-        }
-
-        /**
-         * VẼ VÒNG QUAY MAY MẮN TRÊN CANVAS
-         */
-        function getAvailableProducts() {
-            return appState.products.filter(p => !p.takenBy);
-        }
-
-        function resizeAndDrawWheel() {
-            const canvas = document.getElementById('wheel-canvas');
-            if (!canvas) return;
-            const container = canvas.parentElement;
-            const size = container.clientWidth || 340;
-            const dpr = window.devicePixelRatio || 1;
-
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            drawWheel(ctx, size, size);
-        }
-
-        function drawWheel(ctx, width, height) {
-            const centerX = width / 2;
-            const centerY = height / 2;
-            const radius = Math.min(centerX, centerY) - 8;
-
-            ctx.clearRect(0, 0, width, height);
-
-            const available = getAvailableProducts();
-            const count = available.length;
-
-            // Viền ngoài vòng quay
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, radius + 5, 0, Math.PI * 2);
-            ctx.fillStyle = '#1e293b';
-            ctx.fill();
-
-            // Trường hợp đã hết sạch 31 sản phẩm
-            if (count === 0) {
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fill();
-
-                ctx.fillStyle = '#475569';
-                ctx.font = 'bold 16px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('ĐÃ HẾT SẢN PHẨM!', centerX, centerY - 28);
-                ctx.font = '12px Inter, sans-serif';
-                ctx.fillText('(31/31 sản phẩm đã có chủ)', centerX, centerY + 32);
-                return;
-            }
-
-            const arcAngle = (Math.PI * 2) / count;
-
-            for (let i = 0; i < count; i++) {
-                const startAngle = currentRotation + i * arcAngle;
-                const endAngle = startAngle + arcAngle;
-
-                // Vẽ từng miếng bánh
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-                ctx.closePath();
-
-                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-                ctx.fill();
-
-                ctx.lineWidth = count > 20 ? 1 : 2;
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-                ctx.stroke();
-
-                // Vẽ tên sản phẩm hướng tâm
-                ctx.save();
-                ctx.translate(centerX, centerY);
-                ctx.rotate(startAngle + arcAngle / 2);
-
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = '#ffffff';
-
-                // Tự điều chỉnh cỡ chữ theo số lượng ô còn lại
-                const fontSize = count > 24 ? 10 : (count > 14 ? 11.5 : 13);
-                ctx.font = `bold ${fontSize}px Inter, sans-serif`;
-
-                // Cắt ngắn chữ nếu quá dài
-                let label = available[i].name;
-                if (label.length > 18) {
-                    label = label.substring(0, 16) + '..';
-                }
-
-                // Đổ bóng chữ nhẹ cho dễ đọc
-                ctx.shadowColor = 'rgba(0,0,0,0.4)';
-                ctx.shadowBlur = 3;
-                ctx.fillText(label, radius - 14, 0);
-                ctx.restore();
-            }
-
-            // Vẽ các chấm đèn trang trí quanh viền
-            const dotCount = Math.max(12, count);
-            for (let i = 0; i < dotCount; i++) {
-                const angle = (i * Math.PI * 2) / dotCount + currentRotation;
-                const dotX = centerX + Math.cos(angle) * (radius + 2.5);
-                const dotY = centerY + Math.sin(angle) * (radius + 2.5);
-                ctx.beginPath();
-                ctx.arc(dotX, dotY, 2, 0, Math.PI * 2);
-                ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#ffffff';
-                ctx.fill();
-            }
-        }
-
-        /**
-         * LOGIC QUAY THƯỞNG & XỬ LÝ KẾT QUẢ
-         */
-        function startSpin() {
-            if (isSpinning) return;
-
-            if (!currentUser || currentUser.role === 'admin') {
-                showToast('Tài khoản Admin không tham gia bốc thăm. Hãy đăng nhập tài khoản người chơi!', 'warning');
-                return;
-            }
-
-            const available = getAvailableProducts();
-            if (available.length === 0) {
-                showToast('Đã hết sạch 31 sản phẩm trên vòng quay!', 'warning');
-                return;
-            }
-
-            const userWonItems = appState.products.filter(p => p.takenBy === currentUser.id);
-            if (userWonItems.length >= MAX_TURNS_PER_USER) {
-                showToast('Bạn đã hoàn thành đủ 4 lượt bốc thăm của mình!', 'info');
-                return;
-            }
-
-            isSpinning = true;
-            updateSpinButtonsState();
-            initAudio();
-
-            // Chọn ngẫu nhiên 1 sản phẩm trong danh sách còn lại
-            const winningIndex = Math.floor(Math.random() * available.length);
-            const winningProduct = available[winningIndex];
-            const count = available.length;
-            const arcAngle = (Math.PI * 2) / count;
-
-            // Kim chỉ ở vị trí trên cùng (-Math.PI / 2 hoặc 1.5 * Math.PI)
-            // Ta cần góc cuối cùng sao cho kim chỉ nằm giữa ô winningIndex
-            const pointerAngle = -Math.PI / 2;
-            // Thêm độ lệch ngẫu nhiên trong phạm vi 60% bề rộng ô để tự nhiên hơn
-            const randomOffset = (Math.random() - 0.5) * (arcAngle * 0.6);
-            const targetSliceCenter = winningIndex * arcAngle + arcAngle / 2 + randomOffset;
-
-            // Tính góc quay mục tiêu
-            let targetRotation = pointerAngle - targetSliceCenter;
-            // Chuẩn hóa về dương lớn hơn currentRotation + tối thiểu 6 vòng quay
-            const extraSpins = (6 + Math.floor(Math.random() * 3)) * Math.PI * 2;
-            while (targetRotation < currentRotation + extraSpins) {
-                targetRotation += Math.PI * 2;
-            }
-
-            const startRotation = currentRotation;
-            const totalDelta = targetRotation - startRotation;
-            const duration = 4500; // 4.5 giây
-            const startTime = performance.now();
-            let lastTickIndex = -1;
-
-            function animate(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-
-                // Hàm giảm tốc mượt (Ease Out Quart)
-                const easeOut = 1 - Math.pow(1 - progress, 4);
-                currentRotation = startRotation + totalDelta * easeOut;
-
-                // Phát tiếng tạch tạch khi kim đi qua từng ô
-                const normalizedAngle = (((pointerAngle - currentRotation) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-                const currentSlice = Math.floor(normalizedAngle / arcAngle);
-                if (currentSlice !== lastTickIndex) {
-                    playTickSound();
-                    lastTickIndex = currentSlice;
-                }
-
-                resizeAndDrawWheel();
-
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                } else {
-                    isSpinning = false;
-                    handleWin(winningProduct);
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        function handleWin(product) {
-            // Cập nhật trạng thái sản phẩm
-            const prodRef = appState.products.find(p => p.id === product.id);
-            if (prodRef) {
-                prodRef.takenBy = currentUser.id;
-                prodRef.takenByName = currentUser.name;
-                prodRef.takenAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-            }
-            saveState();
-
-            // Hiệu ứng âm thanh & pháo giấy
-            playWinSound();
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 90,
-                    spread: 70,
-                    origin: { y: 0.6 }
-                });
-            }
-
-            // Hiển thị modal chúc mừng
-            const myCount = appState.products.filter(p => p.takenBy === currentUser.id).length;
-            const remainCount = getAvailableProducts().length;
-
-            document.getElementById('win-product-name').textContent = product.name;
-            let subMsg = `Đây là sản phẩm thứ ${myCount}/${MAX_TURNS_PER_USER} của bạn. Sản phẩm này đã biến mất khỏi vòng quay!`;
-            if (remainCount === 0) {
-                subMsg += ' Tất cả 31 sản phẩm đã được bốc hết!';
-            }
-            document.getElementById('win-modal-subtext').textContent = subMsg;
-            document.getElementById('win-modal').classList.remove('hidden');
-
-            // Cập nhật lại toàn bộ giao diện & vẽ lại vòng quay đã bớt 1 ô
-            updateAllUI();
-            resizeAndDrawWheel();
-        }
-
-        function closeWinModal() {
-            document.getElementById('win-modal').classList.add('hidden');
-        }
-
-        /**
-         * CẬP NHẬT GIAO DIỆN TOÀN BỘ ỨNG DỤNG
-         */
-        function updateAllUI() {
-            if (!currentUser) return;
-
-            const available = getAvailableProducts();
-            const takenCount = appState.products.length - available.length;
-
-            // Header stats
-            document.getElementById('header-stats-text').textContent = `Còn lại: ${available.length}/${appState.products.length} sản phẩm`;
-
-            // User badge
-            const avatarEl = document.getElementById('current-user-avatar');
-            const nameEl = document.getElementById('current-user-name');
-            const turnsEl = document.getElementById('current-user-turns');
-
-            nameEl.textContent = currentUser.name;
-            if (currentUser.role === 'admin') {
-                avatarEl.textContent = 'AD';
-                avatarEl.className = 'w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs font-bold';
-                turnsEl.textContent = 'Chế độ Quản trị';
-                turnsEl.className = 'text-[11px] font-semibold text-amber-600 leading-tight';
-            } else {
-                avatarEl.textContent = currentUser.username.toUpperCase();
-                avatarEl.className = 'w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold';
-                const myItems = appState.products.filter(p => p.takenBy === currentUser.id);
-                turnsEl.textContent = `Đã bốc: ${myItems.length}/${MAX_TURNS_PER_USER} lượt`;
-                turnsEl.className = 'text-[11px] font-semibold text-indigo-600 leading-tight';
-            }
-
-            updateSpinButtonsState();
-            renderMyWonItems();
-            renderPlayersSummary();
-            renderProductsTable();
-            renderAdminPanel();
-        }
-
-        function updateSpinButtonsState() {
-            const mainBtn = document.getElementById('main-spin-btn');
-            const mainBtnText = document.getElementById('main-spin-btn-text');
-            const centerBtn = document.getElementById('center-spin-btn');
-            const statusBox = document.getElementById('turn-status-box');
-
-            const available = getAvailableProducts();
-
-            if (isSpinning) {
-                mainBtn.disabled = true;
-                centerBtn.disabled = true;
-                mainBtnText.textContent = 'ĐANG QUAY...';
-                return;
-            }
-
-            if (currentUser.role === 'admin') {
-                mainBtn.disabled = true;
-                centerBtn.disabled = true;
-                mainBtnText.textContent = 'TÀI KHOẢN ADMIN (CHỈ QUẢN LÝ)';
-                statusBox.className = 'w-full mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-amber-800';
-                statusBox.innerHTML = 'Bạn đang ở chế độ <strong>Admin</strong>. Hãy đổi sang tài khoản Người chơi 1–8 để tham gia quay.';
-                return;
-            }
-
-            const myItems = appState.products.filter(p => p.takenBy === currentUser.id);
-            const turnsLeft = MAX_TURNS_PER_USER - myItems.length;
-
-            if (available.length === 0) {
-                mainBtn.disabled = true;
-                centerBtn.disabled = true;
-                mainBtnText.textContent = 'ĐÃ HẾT SẢN PHẨM';
-                statusBox.className = 'w-full mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-center text-xs text-rose-800';
-                statusBox.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> <strong>Đã hết quà!</strong> Toàn bộ ${appState.products.length} sản phẩm đã được bốc hết (Bạn đã bốc ${myItems.length}/${MAX_TURNS_PER_USER} lượt).`;
-                return;
-            }
-
-            if (turnsLeft <= 0) {
-                mainBtn.disabled = true;
-                centerBtn.disabled = true;
-                mainBtnText.textContent = 'BẠN ĐÃ HOÀN THÀNH 4 LƯỢT';
-                statusBox.className = 'w-full mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-800';
-                statusBox.innerHTML = `<i class="fa-solid fa-check-circle mr-1"></i> Chúc mừng <strong>${currentUser.name}</strong> đã hoàn thành đủ <strong>4/4 lượt</strong> bốc thăm!`;
-                return;
-            }
-
-            // Còn lượt & còn sản phẩm
-            mainBtn.disabled = false;
-            centerBtn.disabled = false;
-            mainBtnText.textContent = `QUAY NGAY (CÒN ${turnsLeft} LƯỢT)`;
-            statusBox.className = 'w-full mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-center text-xs text-indigo-900';
-            statusBox.innerHTML = `Xin chào <strong>${currentUser.name}</strong>! Bạn còn <strong>${turnsLeft}/${MAX_TURNS_PER_USER}</strong> lượt quay. Hiện còn <strong>${available.length}</strong> sản phẩm.`;
-        }
-
-        function renderMyWonItems() {
-            const box = document.getElementById('my-won-items-box');
-            const list = document.getElementById('my-won-items-list');
-
-            if (currentUser.role === 'admin') {
-                box.classList.add('hidden');
-                return;
-            }
-            box.classList.remove('hidden');
-
-            const myItems = appState.products.filter(p => p.takenBy === currentUser.id);
-            let html = '';
-            for (let i = 0; i < MAX_TURNS_PER_USER; i++) {
-                if (myItems[i]) {
-                    html += `
-                        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
-                            <span class="text-xs font-bold text-emerald-900 truncate" title="${myItems[i].name}">${myItems[i].name}</span>
-                        </div>
-                    `;
-                } else {
-                    html += `
-                        <div class="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 flex items-center gap-2 text-slate-400">
-                            <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-500 text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
-                            <span class="text-xs italic">Chưa bốc</span>
-                        </div>
-                    `;
-                }
-            }
-            list.innerHTML = html;
-        }
-
-        /**
-         * RENDER TAB 1: KẾT QUẢ 8 NGƯỜI BỐC
-         */
-        function renderPlayersSummary() {
-            const grid = document.getElementById('players-summary-grid');
-            const availableCount = getAvailableProducts().length;
-
-            grid.innerHTML = appState.users.map(u => {
-                const items = appState.products.filter(p => p.takenBy === u.id);
-                const isMe = currentUser && currentUser.id === u.id;
-                const isComplete = items.length >= MAX_TURNS_PER_USER;
-
-                let slotsHtml = '';
-                for (let i = 0; i < MAX_TURNS_PER_USER; i++) {
-                    if (items[i]) {
-                        slotsHtml += `
-                            <div class="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-indigo-50/80 text-indigo-950 font-medium">
-                                <span class="truncate"><strong class="text-indigo-600 mr-1">#${i + 1}</strong> ${items[i].name}</span>
-                                <span class="text-[10px] text-slate-400 ml-1 shrink-0">${items[i].takenAt || ''}</span>
-                            </div>
-                        `;
-                    } else if (availableCount === 0) {
-                        slotsHtml += `
-                            <div class="text-xs py-1 px-2.5 rounded-lg bg-amber-50 text-amber-700 italic">
-                                #${i + 1} (Đã hết 31 sản phẩm)
-                            </div>
-                        `;
-                    } else {
-                        slotsHtml += `
-                            <div class="text-xs py-1 px-2.5 rounded-lg bg-slate-50 text-slate-400">
-                                #${i + 1} — Trống
-                            </div>
-                        `;
-                    }
-                }
-
-                return `
-                    <div class="p-4 rounded-2xl border ${isMe ? 'border-indigo-400 ring-2 ring-indigo-100 bg-white' : 'border-slate-200 bg-white'} shadow-xs">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-7 h-7 rounded-lg ${isComplete ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'} text-xs font-bold flex items-center justify-center shrink-0">
-                                    ${u.username.replace('user', 'U')}
-                                </span>
-                                <div class="truncate">
-                                    <div class="font-bold text-sm text-slate-800 truncate">
-                                        ${u.name} ${isMe ? '<span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded ml-1">Bạn</span>' : ''}
-                                    </div>
-                                    <div class="text-[11px] text-slate-400">Tài khoản: ${u.username}</div>
-                                </div>
-                            </div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isComplete ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-50 text-indigo-700'}">
-                                ${items.length}/${MAX_TURNS_PER_USER}
-                            </span>
-                        </div>
-                        <div class="space-y-1.5">
-                            ${slotsHtml}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        /**
-         * RENDER TAB 2: DANH SÁCH 31 SẢN PHẨM
-         */
-        function filterProducts(filterType) {
-            currentProductFilter = filterType;
-            ['all', 'available', 'taken'].forEach(type => {
-                const btn = document.getElementById(`filter-${type}`);
-                if (type === filterType) {
-                    btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
-                } else {
-                    btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
-                }
-            });
-            renderProductsTable();
-        }
-
-        function renderProductsTable() {
-            const tbody = document.getElementById('products-table-body');
-            const availableCount = getAvailableProducts().length;
-            const takenCount = appState.products.length - availableCount;
-
-            document.getElementById('badge-avail-count').textContent = `Còn lại: ${availableCount}`;
-            document.getElementById('badge-taken-count').textContent = `Đã bốc: ${takenCount}`;
-
-            const filtered = appState.products.map((p, idx) => ({ ...p, index: idx + 1 })).filter(p => {
-                if (currentProductFilter === 'available') return !p.takenBy;
-                if (currentProductFilter === 'taken') return !!p.takenBy;
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-sm">Không có sản phẩm nào trong mục này.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(p => {
-                const isTaken = !!p.takenBy;
-                return `
-                    <tr class="${isTaken ? 'bg-slate-50/70' : 'hover:bg-indigo-50/40'} transition">
-                        <td class="py-2.5 px-3 text-center font-semibold text-slate-500">${p.index}</td>
-                        <td class="py-2.5 px-3 font-semibold ${isTaken ? 'text-slate-400 line-through' : 'text-slate-800'}">${p.name}</td>
-                        <td class="py-2.5 px-3 text-center">
-                            ${isTaken
-                                ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">Đã bốc</span>'
-                                : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Còn lại</span>'
-                            }
-                        </td>
-                        <td class="py-2.5 px-3 text-xs font-semibold ${isTaken ? 'text-indigo-700' : 'text-slate-400'}">
-                            ${isTaken ? `<i class="fa-solid fa-user-check mr-1 text-emerald-600"></i> ${p.takenByName} <span class="text-slate-400 font-normal">(${p.takenAt || ''})</span>` : '—'}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        /**
-         * CHUYỂN TAB & QUẢN TRỊ ADMIN
-         */
-        function switchTab(tabName) {
-            ['players', 'products', 'admin'].forEach(t => {
-                const btn = document.getElementById(`tab-btn-${t}`);
-                const content = document.getElementById(`tab-content-${t}`);
-                if (t === tabName) {
-                    btn.className = 'tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white transition whitespace-nowrap';
-                    content.classList.remove('hidden');
-                } else {
-                    btn.className = 'tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition whitespace-nowrap';
-                    content.classList.add('hidden');
-                }
-            });
-        }
-
-        function renderAdminPanel() {
-            const isAdmin = currentUser && currentUser.role === 'admin';
-            const notice = document.getElementById('non-admin-notice');
-            const wrapper = document.getElementById('admin-controls-wrapper');
-
-            if (isAdmin) {
-                notice.classList.add('hidden');
-                wrapper.classList.remove('opacity-50', 'pointer-events-none');
-            } else {
-                notice.classList.remove('hidden');
-                wrapper.classList.add('opacity-50', 'pointer-events-none');
-            }
-
-            // Điền danh sách sản phẩm vào textarea
-            const textarea = document.getElementById('admin-products-textarea');
-            textarea.value = appState.products.map(p => p.name).join('\n');
-            document.getElementById('textarea-line-count').textContent = `${appState.products.length} sản phẩm`;
-
-            // Điền danh sách 8 người chơi
-            const usersEditor = document.getElementById('admin-users-editor');
-            usersEditor.innerHTML = appState.users.map((u, idx) => `
-                <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                    <span class="text-xs font-bold text-slate-500 w-14 shrink-0">${u.username}:</span>
-                    <input type="text" id="edit-user-name-${idx}" value="${u.name}"
-                        class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-            `).join('');
-        }
-
-        document.getElementById('admin-products-textarea').addEventListener('input', function () {
-            const lines = this.value.split('\n').map(s => s.trim()).filter(Boolean);
-            document.getElementById('textarea-line-count').textContent = `${lines.length} sản phẩm`;
-        });
-
-        function saveProductsList() {
-            if (!currentUser || currentUser.role !== 'admin') return;
-            const raw = document.getElementById('admin-products-textarea').value;
-            const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
-
-            if (lines.length === 0) {
-                showToast('Danh sách sản phẩm không được để trống!', 'error');
-                return;
-            }
-
-            appState.products = lines.map((name, idx) => ({
-                id: `prod_${idx + 1}_${Date.now()}`,
-                name,
-                takenBy: null,
-                takenByName: null,
-                takenAt: null
-            }));
-
-            saveState();
-            updateAllUI();
-            resizeAndDrawWheel();
-            showToast(`Đã lưu ${lines.length} sản phẩm mới và đặt lại vòng quay!`, 'success');
-        }
-
-        function saveUsersList() {
-            if (!currentUser || currentUser.role !== 'admin') return;
-            appState.users.forEach((u, idx) => {
-                const input = document.getElementById(`edit-user-name-${idx}`);
-                if (input && input.value.trim()) {
-                    const newName = input.value.trim();
-                    u.name = newName;
-                    // Cập nhật luôn tên hiển thị trong các sản phẩm người này đã bốc
-                    appState.products.forEach(p => {
-                        if (p.takenBy === u.id) {
-                            p.takenByName = newName;
-                        }
-                    });
-                }
-            });
-            saveState();
-            updateAllUI();
-            showToast('Đã cập nhật tên 8 người chơi!', 'success');
-        }
-
-        function openResetModal() {
-            document.getElementById('reset-modal').classList.remove('hidden');
-        }
-
-        function closeResetModal() {
-            document.getElementById('reset-modal').classList.add('hidden');
-        }
-
-        function confirmResetData() {
-            appState.products.forEach(p => {
-                p.takenBy = null;
-                p.takenByName = null;
-                p.takenAt = null;
-            });
-            currentRotation = 0;
-            saveState();
-            closeResetModal();
-            updateAllUI();
-            resizeAndDrawWheel();
-            showToast('Đã đặt lại toàn bộ kết quả bốc thăm!', 'success');
-        }
-
-        /**
-         * XUẤT EXCEL (CSV), COPY & BACKUP JSON
-         */
-        function exportCSV() {
-            // Thêm BOM \uFEFF để Excel hiển thị chuẩn tiếng Việt UTF-8
-            let csv = '\uFEFFNgười Chơi,Tài Khoản,Lượt 1,Lượt 2,Lượt 3,Lượt 4,Tổng Số Sản Phẩm\n';
-            appState.users.forEach(u => {
-                const items = appState.products.filter(p => p.takenBy === u.id).map(p => `"${p.name.replace(/"/g, '""')}"`);
-                while (items.length < MAX_TURNS_PER_USER) items.push('""');
-                csv += `"${u.name}","${u.username}",${items.join(',')},${appState.products.filter(p => p.takenBy === u.id).length}\n`;
-            });
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `ket-qua-boc-tham-${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Đã tải xuống file Excel (CSV)!', 'success');
-        }
-
-        function copySummaryTable() {
-            let text = 'KẾT QUẢ BỐC THĂM MAY MẮN:\n';
-            appState.users.forEach(u => {
-                const items = appState.products.filter(p => p.takenBy === u.id).map(p => p.name);
-                text += `- ${u.name}: ${items.length > 0 ? items.join(', ') : '(Chưa bốc)'}\n`;
-            });
-
-            const tempArea = document.createElement('textarea');
-            tempArea.value = text;
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempArea);
-            showToast('Đã sao chép bảng kết quả vào bộ nhớ tạm!', 'success');
-        }
-
-        function exportJSON() {
-            const dataStr = JSON.stringify(appState, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `backup-vong-quay-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Đã tải file sao lưu JSON!', 'success');
-        }
-
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.users)) {
-                        appState = parsed;
-                        saveState();
-                        updateAllUI();
-                        resizeAndDrawWheel();
-                        showToast('Khôi phục dữ liệu thành công!', 'success');
-                    } else {
-                        showToast('File sao lưu không hợp lệ!', 'error');
-                    }
-                } catch (err) {
-                    showToast('Lỗi đọc file JSON!', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        // Khởi chạy ban đầu
-        window.addEventListener('resize', () => {
-            if (currentUser) resizeAndDrawWheel();
-        });
-
-        window.onload = function () {
-            renderQuickLoginList();
-        };
-    </script>
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function finalizePick(product) {
+      const target = state.products.find(p => p.id === product.id);
+      if (target) {
+        target.pickedByUsername = currentUser.username;
+        target.pickedByName = currentUser.displayName;
+      }
+      saveState();
+
+      document.getElementById('modalWinnerName').textContent = `Người bốc: ${currentUser.displayName}`;
+      document.getElementById('modalPrizeName').textContent = product.name;
+      document.getElementById('resultModal').classList.add('active');
+
+      refreshUI();
+    }
+
+    function closeModal() {
+      document.getElementById('resultModal').classList.remove('active');
+    }
+
+    // Xuất file CSV mở trực tiếp bằng Excel (Cột 1: Tên sản phẩm 1-31, Cột 2: Tên người bốc)
+    function exportExcelCSV() {
+      const rows = [
+        ['Tên Sản Phẩm (1 - 31)', 'Tên Người Bốc Tương Ứng']
+      ];
+
+      state.products.forEach(p => {
+        rows.push([
+          p.name,
+          p.pickedByName ? p.pickedByName : ''
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Thong_ke_boc_tham_31_san_pham.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderQuickLogins();
+  </script>
 </body>
 </html>
